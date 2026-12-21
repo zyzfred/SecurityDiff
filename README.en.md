@@ -1,56 +1,52 @@
 # <img src="docs/assets/mark.svg" width="32" alt=""> Tiny432
 
-**See who gained access when an AI coding assistant changed your code.**
+[Live demo](https://zyzfred.github.io/SecurityDiff/) · [Offline demo](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/security-diff.html) · [Download v0.2.0](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.2.0) · [简体中文](README.md)
 
-[**Try the demo**](https://zyzfred.github.io/SecurityDiff/) · [简体中文](README.md) · [Download the offline demo](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/security-diff.html) · [v0.2.0 preview](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.2.0) · [Apache-2.0](LICENSE)
+Tiny432 (小小) checks code changes locally after a coding assistant finishes a turn or an editor saves a file. It annotates the affected lines and drafts a repair request based on the behavior you choose to keep. Built-in checks require no account, API key, or remote model. The interface and repair prompts are in Simplified Chinese.
 
-Tiny432 (小小) is a local, open-source security diff for AI-assisted development. It runs after a coding turn or a file save. It connects findings to the changed lines and drafts a repair request for the decisions you make. The built-in checks require no account, API key, or remote model. The current UI and generated prompts are in Simplified Chinese.
+In the [gallery demo](https://zyzfred.github.io/SecurityDiff/), a change adds `link` to both `preview` and `download`. If the service honors those settings, anyone with the link can save the original photo. Revoking the link later won't remove copies people have saved.
 
-A photo gallery change adds `link` to both `preview` and `download`. A visitor with a valid link can now save the original. Revoking the link later may leave that local copy intact.
+[![The download annotation on line 3 and a comparison of the original, current, and proposed permissions.](docs/assets/preview.png)](https://zyzfred.github.io/SecurityDiff/)
 
-1. [Open the live demo](https://zyzfred.github.io/SecurityDiff/) or download [security-diff.html](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/security-diff.html) and open it locally. It is self-contained. The [repository file](prototype/security-diff.html) displays as source on GitHub.
-2. Select the line 3 annotation and try **模拟下载原件** (simulate downloading the original). No download takes place.
-3. Choose **仅预览** (preview only) and **查看草稿** (review draft). The proposed change preserves previews for guests and downloads for members. Choose **预览和下载** to keep both and request tests only, or **本次忽略** to skip.
+Select **模拟下载原件** to simulate a download, then **仅预览** to keep previews for visitors and original downloads for members. Open **查看草稿** to review the draft. If the change was intentional, choose **预览和下载** to request tests only or **本次忽略** to skip it. The demo uses synthetic data and cannot submit tasks.
 
-[![The original, current and proposed permissions for a guest with a share link, shown beneath the annotated download line.](docs/assets/preview.png)](https://zyzfred.github.io/SecurityDiff/)
+## Run locally
 
-### Run locally
-
-From a trusted source checkout with Go 1.25 and Git, run the following. The demo uses synthetic input and has no runtime dependencies outside the browser. No hooks are installed.
+From a trusted checkout with Go 1.25 and Git, run the following commands to build the CLI and generate the demo without installing hooks.
 
 ```sh
 make demo
 ./dist/security-diff demo --format json
 ```
 
-Open `prototype/security-diff.html` locally. To inspect a real checkout, replace the path below.
+Open [prototype/security-diff.html](prototype/security-diff.html) in a local browser. To inspect a working tree, replace the path below.
 
 ```sh
 ./dist/security-diff scan --root /path/to/project --report auto
 ./dist/security-diff open --root /path/to/project
 ```
 
-### Connect a host
+## Installation
 
-[Download the preview builds](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.2.0) and verify your file against `SHA256SUMS`. Prebuilt packages target Apple silicon. The macOS companion requires macOS 13 or later. Binaries use ad hoc local signing and have not been notarized by Apple.
+[Preview builds](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.2.0) target Apple silicon. Verify your file against [SHA256SUMS](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/SHA256SUMS). The macOS companion requires macOS 13 or later. It uses ad hoc signing and has not been notarized by Apple.
 
-| Host | Setup and behavior |
+| Host | Setup |
 | --- | --- |
-| Codex | From the extracted Mac package, run `python3 scripts/install.py --codex`. Review `UserPromptSubmit`, `Stop` and `Interrupt` in `/hooks`, then start a fresh conversation. A menu bar shield reopens an independent review window. The built-in Codex diff is unchanged. |
-| Claude Code | Use `python3 scripts/install.py --claude`. Copy the selected draft into the conversation yourself. |
-| VS Code or Cursor | Install the VSIX for your platform. Open a trusted local Git workspace and check the working-tree side of the diff. |
-| IntelliJ IDEA | Install the IDE plugin ZIP from disk. Use the status bar or Tools menu in a trusted project. |
-| CI or another editor | Call `scan --format json` once per snapshot. Inspect `partial` and `statuses` along with `findings`. See the [Node adapter](sdk/security-diff.mjs) and [CI script](integrations/ci/check.sh). |
+| Codex | From the extracted Mac package, run `python3 scripts/install.py --codex`. Review `UserPromptSubmit`, `Stop` and `Interrupt` in `/hooks`, then start a fresh conversation. The menu bar shield opens a separate review window. |
+| Claude Code | Run `python3 scripts/install.py --claude`. Copy the selected draft into your conversation. |
+| VS Code or Cursor | Install the VSIX and open a trusted local Git workspace. Check the working-tree side of the diff. |
+| IntelliJ IDEA | Install the plugin ZIP from disk. Use the status bar or Tools menu in a trusted project. |
+| CI or another editor | Call `scan --format json`. Inspect `partial` and `statuses` alongside `findings`. See the [Node adapter](sdk/security-diff.mjs) and [CI script](integrations/ci/check.sh). |
 
-The installer requires Python 3.9+. For a macOS source build, run `make mac` with Swift 6 before installation. Use a single install method per host. Detach with `python3 scripts/install.py --codex --detach` or substitute `--claude`. This removes the managed hooks and skill, leaving local reports and binaries intact.
+The installer requires Python 3.9+. For a macOS source build, run `make mac` with Swift 6 before installation. Use one installation method per host. To remove the managed hooks and skill, run `python3 scripts/install.py --codex --detach` or substitute `--claude`. This leaves local reports and binaries intact.
 
-## 2. Trust and scope
+## Coverage and privacy
 
-- Local rules cover selected authorization changes, suspicious secrets, common code patterns, a small set of dependency advisories, and potentially unsafe text in local MCP and Skill definitions. External Semgrep, Trivy and OpenSCA scans require separately supplied executables and data.
-- No telemetry. Automatic checks do not start a model turn or edit code. Only a confirmed, revalidated draft can be handed to its originating local Codex conversation. The static HTML demo can only preview and copy. Your chosen assistant may use cloud inference and consume your quota.
-- Reports under `~/.security-diff` can contain sensitive filenames, package details and findings. Keep them private. A clean scan does not establish that the application enforces the intended policy.
-- The CLI supports SARIF 2.1.0 for findings and SPDX 2.3 JSON for observed dependencies. An incomplete scan or a missing advisory database should be visible to your integration.
+- Local rules cover selected access changes, possible credentials in code, risky code patterns, a small set of dependency advisories, and suspicious text in local MCP and Skill definitions. Optional Semgrep, Trivy and OpenSCA scans require separately installed tools and data.
+- Tiny432 collects no telemetry. Automatic checks never start a model turn or edit code. The native app verifies the draft against the current files and asks for confirmation before sending it to the original local Codex conversation. Your assistant may use cloud inference and consume your quota.
+- Reports under `~/.security-diff` can include sensitive paths, package details and findings. Keep them private. Verify actual access with application tests even after a finding clears.
+- The CLI exports findings as SARIF 2.1.0 and observed components as SPDX 2.3 JSON.
 
-[Release notes](CHANGELOG.md) · [Installation](docs/install.md) · [Reproducible Git example](docs/first-check.md) · [Integration](docs/integrate.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+[Release notes](CHANGELOG.md) · [Installation guide](docs/install.md) · [Git example](docs/first-check.md) · [Integration](docs/integrate.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Apache-2.0](LICENSE)
 
-This is an independent open-source project. Host names describe compatibility only.
+Tiny432 is an independent open-source project. Host names identify supported integrations.

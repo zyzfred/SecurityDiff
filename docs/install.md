@@ -1,39 +1,41 @@
-# 安装、升级与撤销
+# 安装、升级与卸载
 
-## 1. [直接执行]
+从 [GitHub Releases](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.2.0) 下载与目标平台匹配的文件。v0.2.0 的预编译包面向 Apple 芯片 Mac，桌面应用要求 macOS 13+。程序使用本地签名，未经 Apple 公证。如果系统阻止打开，可以从可信源码构建，无需降低系统安全设置。
 
-### 选对文件
+## 选择安装包
 
-从 [v0.2.0 版本页](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.2.0)下载需要的文件。GitHub 自动附带的 **Source code** 是源码快照，没有预编译程序。
-
-| 文件 | 用途 |
+| 用途 | 文件 |
 | --- | --- |
-| `security-diff.html` | 直接打开的合成演示，无需安装 |
-| `security-diff-darwin-arm64.zip` | Apple 芯片 Mac 的 CLI、菜单栏应用、安装脚本以及 Claude Code 接入 |
-| `security-diff-codex-darwin-arm64.zip` | 独立的 Codex 本地插件目录，和上一行的用户级接入二选一 |
-| `security-diff-vscode-darwin-arm64.vsix` | [VS Code / Cursor 安装步骤](editors.md)，无需再装 CLI |
-| `security-diff-idea-darwin-arm64.zip` | [IDEA 从磁盘安装](editors.md)，直接选择 ZIP |
-| `security-diff-0.2.0-source.zip` | 含交互演示、测试、SDK 和构建脚本的源码包 |
-| `SHA256SUMS` | 同版发布文件的 SHA-256 摘要 |
+| 在浏览器试用 | `security-diff.html` |
+| Mac 菜单栏、CLI、Codex 或 Claude Code | `security-diff-darwin-arm64.zip` |
+| 从 Codex 本地插件目录安装 | `security-diff-codex-darwin-arm64.zip` |
+| [VS Code / Cursor](editors.md) | `security-diff-vscode-darwin-arm64.vsix` |
+| [IntelliJ IDEA](editors.md) | `security-diff-idea-darwin-arm64.zip` |
+| 从源码构建 | `security-diff-0.2.0-source.zip` |
 
-Mac 桌面应用需要 macOS 13+，宿主安装脚本需要 Python 3.9+，Git 项目需要本机 Git。预编译程序使用本地签名，未经 Apple 公证。如果系统阻止打开，可从核对过的源码本地构建。无需为运行本项目降低系统安全设置。
+编辑器包自带引擎。Codex 用户级安装与本地插件目录安装选一种即可，重复安装会触发两次检查。GitHub 自动生成的 **Source code** 下载项不含预编译程序。
 
-将 Mac 包和 `SHA256SUMS` 放在同一目录。下面的命令只验证这个包，成功后解压至一个新目录，避免覆盖旧安装文件。校验和可以帮助发现传输损坏，仍需核实下载来源。
+## Mac 安装包
+
+将 Mac 安装包与同一版本的 [SHA256SUMS](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/SHA256SUMS) 放在一起。运行校验命令，确认显示 `OK` 后再解压。
 
 ```sh
 grep '  security-diff-darwin-arm64\.zip$' SHA256SUMS | shasum -a 256 -c -
+```
+
+```sh
 unzip security-diff-darwin-arm64.zip -d preview-0.2.0
 cd preview-0.2.0/security-diff
 ./dist/security-diff version
 ```
 
-应输出 `0.2.0`。只做[离线验收](first-check.md)或调用 CLI 时，到这里就可以开始。
+版本号应为 `0.2.0`。只使用 CLI 或运行[相册练习](first-check.md)时，到这里即可。
 
-### 源码路径
+从源码安装时，在源码根目录用 Go 1.25 和 Git 运行 `make build`。如需 Mac 桌面应用，另需 Swift 6 和 macOS SDK，改用 `make mac`。
 
-在可信的源码根目录使用 Go 1.25。只要 CLI 时运行 `make build`。macOS 桌面版另需 Swift 6 与 macOS SDK，运行 `make mac` 会构建 CLI 和桌面应用。命令完成后仍在源码根目录执行下面的安装步骤。
+## Codex 用户级安装
 
-### Codex 用户级安装
+以下安装命令需要 Python 3.9+。在解压目录或完成构建的源码根目录执行。
 
 ```sh
 python3 scripts/install.py --codex
@@ -41,63 +43,63 @@ python3 scripts/install.py --codex
 python3 scripts/check-codex.py
 ```
 
-安装器复制本地程序，合并用户级 `hooks.json`，安装 `skills/security-diff/SKILL.md`。已有配置变动前会在 `~/.security-diff/backups` 备份。不会修改 `config.toml`、账号或信任设置。应用显示名为 **Tiny432 · 小小**。为了兼容已有安装，标准用户目录仍复制到 `~/Applications/Security Diff.app`，`--no-menu` 可跳过复制。项目展示名和技术路径的对应关系见[项目标识](brand.md)。
+安装器将程序写入 `~/.security-diff/bin`，合并用户级 `hooks.json` 并安装 `skills/security-diff/SKILL.md`。修改已有配置前会备份到 `~/.security-diff/backups`。安装器保留 `config.toml` 和宿主信任设置。
 
-1. 在桌面端 Hooks 设置或 CLI 的 `/hooks` 中检查 `UserPromptSubmit`、`Stop` 和 `Interrupt`。三者应指向受信任的本机 `security-diff hook --host codex`。用户级钩子影响后续本机项目，逐条审阅后再决定是否信任。
-2. 新开会话并完成一次文件改动。出现需要确认的变化或部分覆盖时，Mac 会显示提示。错过时可从菜单栏盾牌找回。宿主自己决定异步摘要的显示时机。参考 [Codex Hooks](https://learn.chatgpt.com/docs/hooks)。
-3. 点击报告中的处理选项。只有可核实的 Codex 会话才可在原生确认框交接，默认取消。浏览器静态报告只能复制。详见[桌面操作](macos.md)。
+在 Codex 的 Hooks 设置或 `/hooks` 中检查 `UserPromptSubmit`、`Stop` 和 `Interrupt`。它们应指向本机安装的 `security-diff hook --host codex`。用户级钩子会影响其他项目，逐项审阅后再决定是否信任。重新打开会话以加载配置。详见 [Codex Hooks](https://learn.chatgpt.com/docs/hooks)。
 
-`check-codex.py` 默认检查 PATH 中的 Codex。桌面内置 CLI 与独立 CLI 可能不同，可以用 `--codex /absolute/path/to/codex` 指定。返回 3 表示等待人工信任或启用，2 表示未发现完整配置。它不会代替用户授权。
+`check-codex.py` 默认检查 PATH 中的 Codex。桌面内置 CLI 与独立 CLI 可能不同，可用 `--codex /absolute/path/to/codex` 指定。退出码 3 表示仍需启用或信任钩子，2 表示未发现完整配置。
 
-### Codex 本地插件目录
+## Codex 本地插件目录
 
-仅使用独立的 `security-diff-codex-darwin-arm64.zip`。将其解压到长期保留的可信路径，进入解压后的 `security-diff` 子目录。不要在 Mac 用户级安装包或普通源码目录里执行这两条命令。
+将 `security-diff-codex-darwin-arm64.zip` 解压到长期保留的可信目录。进入其中的 `security-diff` 子目录后执行以下命令。
 
 ```sh
 codex plugin marketplace add "$PWD"
 codex plugin add security-diff@security-diff-local
 ```
 
-这个包自带应用和引擎，钩子仍需人工审阅。它没有上架公共市场。移除时使用 `codex plugin remove security-diff@security-diff-local`，再检查插件目录中是否仍有其他项目依赖该路径。
+插件目录中已有引擎和桌面应用，钩子仍需在宿主中审阅。此命令只适用于该独立插件包。
 
-### Claude Code
+## Claude Code
 
-```sh
-python3 scripts/install.py --claude
-```
+在 Mac 安装包或已构建的源码目录运行 `python3 scripts/install.py --claude`，安装器会合并 `UserPromptSubmit` 和 `Stop` 两个事件。核对配置并重启 Claude Code。检查完成后，在报告里选择要处理的项，再将草稿复制到会话。
 
-安装器合并用户设置中的 `UserPromptSubmit` 和 `Stop`。如已通过其他方式安装 CLI，也可使用 [Claude 插件目录](../integrations/claude)，其中钩子依赖 `~/.security-diff/bin/security-diff`。两种方式选一种。请核对配置后重新打开 Claude Code。使用复制草稿交接。
+若已单独安装 CLI，也可以使用 [Claude 插件目录](../integrations/claude)。该目录的钩子依赖 `~/.security-diff/bin/security-diff`，与用户级安装方式二选一。
 
-## 2. [深度交互]
+## 在 Mac 上找回报告
 
-### 排查入口
+有待确认的变化或检查不完整时，会出现提示卡。点击「查看差异」打开侧窗。卡片约 30 秒后收起，点「稍后」也能收起。完整检查没有命中时，插件不会弹窗。
 
-进入实际改动的工作区目录，使用以下只读检查。`inbox` 跨本机项目列出最近记录，请勿把完整输出粘贴到公开 Issue。
+- **菜单栏**　点盾牌按项目和时间选择。菜单最多显示 24 份记录，第 7 份起列在「更多记录」。数字合计非归档报告的发现数，同一项目的不同会话分别计数。
+- **Finder**　用户级安装保留路径 `~/Applications/Security Diff.app`，显示名为 Tiny432 · 小小。安装时加 `--no-menu` 可跳过复制。若从 Codex 本地插件目录安装，应用在插件的 `bin` 下。
+- **终端**　在项目目录运行下列命令。`inbox` 列出最近记录，`open` 打开当前项目最近的报告。
 
 ```sh
 sd="$HOME/.security-diff/bin/security-diff"
-"$sd" doctor
 "$sd" inbox
+"$sd" open
 ```
 
-| 现象 | 建议核实 |
+也可以用 `"$sd" open --report "/absolute/path/latest.html"` 打开 `inbox` 列出的指定记录。归档只供查看。关闭侧窗后菜单栏图标仍在，点「退出 Tiny432」可退出应用。应用不设登录启动项。
+
+## 常见问题
+
+| 现象 | 处理方法 |
 | --- | --- |
-| 只有普通 Codex 差异 | 原生安全侧窗独立显示。先看菜单栏或运行 `"$sd" open`。没有钩子记录时检查信任状态及会话是否重新加载 |
-| 提示消失 | 用盾牌选择相应项目和时间，或将 `inbox` 中的完整路径传给 `"$sd" open --report "/absolute/path/latest.html"` |
-| 有本地报告却看不到发送按钮 | 演示、静态网页、归档、未绑定原会话的扫描与非 Codex 宿主均不提供该操作 |
-| 提交按钮停用 | 检查是否已有新报告、文件已变化、没有待处理任务或原草稿已经提交 |
-| 检查显示不完整 | 展开「检查范围」。核对支持的文件类型、跳过项、工具版本与[离线数据库](engines.md) |
-| 没有任何弹窗 | 覆盖完整且未命中时保持安静。仅聊天无文件改动时保留上一份有用的记录 |
+| Codex 差异页没有安全提示 | Tiny432 使用独立侧窗。先看菜单栏和 `inbox`。如果没有记录，检查钩子是否已启用并受信任，以及文件是否已保存 |
+| 找不到「交给原会话」 | 演示、归档、静态网页、其他宿主或未绑定会话的手动检查都不提供该操作。支持复制时，可手动粘贴草稿 |
+| 复制或提交停用 | 如果出现「查看最新」，先核对保留的旧草稿，再切换报告。文件发生变化时需要复查。没有待处理任务或任务已提交时，提交按钮也不可用 |
+| 检查不完整 | 展开「检查范围」，查看跳过的文件以及[工具和数据库状态](engines.md) |
 
-### 升级与撤销
+## 升级与卸载
 
-升级前从菜单栏退出旧应用。在新版安装包内重复原安装命令，再检查实际宿主的钩子。`inbox --report "/absolute/path/latest.html" --refresh-view` 可以根据指定私有缓存重绘旧界面。它不修改原证据、检测时间或权限选择。
+升级前先从菜单栏退出旧版，使用原安装方式更新，再核对钩子。要更新旧报告的显示样式，可运行 `"$sd" inbox --report "/absolute/path/latest.html" --refresh-view`。该命令保留检测时间、原始证据和已有选择。
 
-运行与你安装方式对应的命令。两种宿主相互独立。
+| 已安装的组件 | 移除方法 |
+| --- | --- |
+| Codex 用户级钩子与技能 | `python3 scripts/install.py --codex --detach` |
+| Claude Code 用户级钩子与技能 | `python3 scripts/install.py --claude --detach` |
+| Codex 本地插件 | `codex plugin remove security-diff@security-diff-local` |
+| 编辑器扩展 | 在编辑器的扩展或插件管理页卸载 Tiny432 |
 
-```sh
-python3 scripts/install.py --codex --detach
-python3 scripts/install.py --claude --detach
-```
-
-撤销只移除本项目管理的钩子和技能，保留应用、程序、报告、配置备份和个人选择。可先在宿主中禁用钩子并退出菜单栏应用。删除用户数据前检查是否需要保留项目选择或备份。
+`--detach` 只移除安装器管理的钩子和技能。应用、程序、报告、配置备份和项目选择仍保留在本机，详见[本地数据与权限](architecture.md)。

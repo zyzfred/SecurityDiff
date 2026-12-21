@@ -14,6 +14,8 @@ import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
 
+from doc_paths import DESKTOP_DOCS, SOURCE_DOCS
+
 root = Path(__file__).resolve().parents[1]
 dist = root / "dist"
 binary = dist / "security-diff"
@@ -25,9 +27,18 @@ assets = set()
 
 def check_documents():
     # Check links without fetching remote URLs or executing Markdown snippets.
-    docs = sorted(root.glob("*.md")) + sorted((root / "docs").rglob("*.md"))
-    for doc in docs:
+    docs = {root / path for path in SOURCE_DOCS}
+    for doc in sorted(docs):
+        assert doc.is_file() and not doc.is_symlink(), doc
         text = doc.read_text()
+        # A predictable heading hierarchy keeps the generated outline usable.
+        previous = 0
+        for section in re.split(r"^```.*$", text, flags=re.MULTILINE)[::2]:
+            for match in re.finditer(r"^(#{1,6})\s+(.+)$", section, re.MULTILINE):
+                level, heading = len(match[1]), match[2].strip()
+                assert level <= previous + 1, (doc, heading)
+                assert not re.match(r"^\d+[.)]\s+\[[^]]+\](?:\s|$)", heading), (doc, heading)
+                previous = level
         for url in re.findall(r'\]\(([^)\s]+)\)|<img[^>]+src="([^"]+)"', text):
             url = next(filter(bool, url))
             if "/releases/download/" in url and "zyzfred/SecurityDiff" in url:
@@ -38,6 +49,8 @@ def check_documents():
                 continue
             target = (doc.parent / unquote(parts.path)).resolve()
             assert root in target.parents and target.exists(), (doc, target)
+            if target.suffix.lower() == ".md":
+                assert target in docs, (doc, "link to unpublished document", target)
     print(f"Markdown links in {len(docs)} documents passed")
 
 
@@ -111,6 +124,13 @@ def check_release():
             assert package.testzip() is None
             for entry in package.namelist():
                 assert ".." not in Path(entry).parts and not entry.startswith("/")
+            if name.endswith("-source.zip") or name == "security-diff-darwin-arm64.zip":
+                expected_docs = SOURCE_DOCS if name.endswith("-source.zip") else DESKTOP_DOCS
+                actual_docs = {
+                    item.removeprefix("security-diff/")
+                    for item in package.namelist() if item.lower().endswith(".md")
+                }
+                assert actual_docs == set(expected_docs), (name, actual_docs ^ set(expected_docs))
             if name.endswith("-source.zip"):
                 for item in package.namelist():
                     assert package.read(item) == (root / item.removeprefix("security-diff/")).read_bytes(), item

@@ -12,3 +12,10 @@ __pycache__/
 *.vsix
 *.zip
 *.log
+
+# Local design notes and retired drafts. Public instructions live in the guides.
+/docs/local/
+/docs/ux-validation.md
+/docs/product.md
+/docs/brand.md
+/docs/macos.md

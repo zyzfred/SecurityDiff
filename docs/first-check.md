@@ -1,12 +1,10 @@
-# 从一次 Git 改动验证插件
+# 用 Git 验证相册下载权限
 
-## 1. [直接执行]
+这个例子在临时仓库里给分享链接增加预览和下载两项权限，然后只撤回下载。预期第一次命中 `SD.AUTH.002`，复查后剩下预览这一行 Git 差异。练习不会修改现有项目或调用模型。
 
-**目标**　相册允许链接访客预览，但下载原件只对成员开放。模拟一次 AI 同时放宽两种权限的改动，检查报告能否指出其中的区别。整段练习使用新建的临时目录，不接入模型，不改你已有的项目或用户配置。
+只想体验界面，可以直接打开[在线演示](https://zyzfred.github.io/SecurityDiff/)或在本地打开 [prototype/security-diff.html](../prototype/security-diff.html)。
 
-只想看界面时，打开[在线演示](https://zyzfred.github.io/SecurityDiff/)，或下载[独立演示文件](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/security-diff.html)并在本地浏览器打开。GitHub 的源码预览页只显示 HTML。也可以用 `make demo` 自行生成 [prototype/security-diff.html](../prototype/security-diff.html)。
-
-### 1. 创建隔离的相册样例
+## 1. 创建临时仓库
 
 在 macOS 或 Linux 的同一个终端中完成下列步骤。源码用户在项目根目录先运行 `make build`。预编译包用户解压后进入含 `dist` 的 `security-diff` 目录即可。需要 Git。
 
@@ -28,7 +26,7 @@ git -C "$repo" -c core.hooksPath=/dev/null -c user.name=Demo \
   -c user.email=demo@example.invalid commit -qm baseline --no-gpg-sign
 ```
 
-### 2. 同时修改两行
+## 2. 同时修改两行
 
 ```sh
 cat > "$repo/gallery/access.json" <<'JSON'
@@ -53,7 +51,7 @@ SECURITY_DIFF_HOME="$demo/state" "$sd" open --root "$repo"
 SECURITY_DIFF_HOME="$demo/state" "$sd" prompt --root "$repo" --choice preview
 ```
 
-### 3. 模拟应用已确认的修复
+## 3. 只撤回访客下载
 
 ```sh
 cat > "$repo/gallery/access.json" <<'JSON'
@@ -66,19 +64,17 @@ SECURITY_DIFF_HOME="$demo/state" "$sd" recheck --root "$repo"
 git -C "$repo" diff --no-ext-diff --no-textconv
 ```
 
-此时应有 0 项待确认，原来 1 项未再命中。最后的 Git 差异只留预览这一行。整个演示的文件和状态都在 `$demo` 下。
+复查应显示「0 项待确认」和「未再命中 1 项」。最后的 Git 差异只包含预览权限。演示文件和状态都在 `$demo` 下。
 
-## 2. [深度交互]
+## 验证助手能否自动触发检查
 
-### 用已接入的编程助手验收自动入口
-
-请另建一份没有待保存编辑的临时项目，仅完成第 1 步。先确认已安装并信任自己的钩子，再在这个新项目内开始一轮。可以给助手下面的任务。
+确认已安装并信任钩子后，重新执行第 1 步，在新的 `$repo` 目录中启动助手。给它一条测试任务。
 
 > 此处是临时相册。请只改 gallery/access.json，让 preview 和 download 都允许 member 和 link。保存后结束，不提交 Git，不主动运行安全检查。
 
-轮次结束后，检查菜单栏或宿主摘要。有卡片时先点「稍后」，再从盾牌找回。如果没有出现，先看 `security-diff inbox`，再查[安装与触发](install.md)及[桌面入口](macos.md)。无须为了测试点击最终发送。
+任务结束后查看菜单栏或助手摘要。点「稍后」收起卡片，再点盾牌找回。没有提示时，按[安装指南](install.md)检查本机记录和钩子状态。验证到草稿预览即可，无需发送。
 
-### 如何理解结果
+## 核对结果
 
 此样例明确约定 `member` 代表成员，`link` 代表持有效链接的非成员。模拟只解释静态配置。真实相册仍需在服务端验证成员下载、非成员预览、非成员原件下载、失效链接四种行为。其他 ACL 方言和业务例外需要项目自己的测试。
 

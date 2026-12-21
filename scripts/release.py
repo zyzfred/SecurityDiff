@@ -10,6 +10,8 @@ import plistlib
 import re
 import subprocess
 
+from doc_paths import DESKTOP_DOCS, SKILL, SOURCE_DOCS
+
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 manifest = json.loads((ROOT / "integrations/codex/plugin.json").read_text())
@@ -53,19 +55,15 @@ def include(files, relative):
 
 
 public = {}
-shared_docs = (
+# Git ignores do not apply to rglob. Ship only documented guides and assets.
+shared_assets = (
     "LICENSE",
-    "README.md",
-    "README.en.md",
-    "CHANGELOG.md",
-    "SECURITY.md",
-    "CONTRIBUTING.md",
     "docs/assets/mark.svg",
     "docs/assets/mark.png",
     "docs/assets/preview.png",
     "docs/assets/tiny432.svg",
 )
-for f in (".gitignore", "go.mod", "Makefile", *shared_docs):
+for f in (".gitignore", "go.mod", "Makefile", *shared_assets, *SOURCE_DOCS):
     include(public, f)
 suffixes = {
     ".go",
@@ -75,7 +73,6 @@ suffixes = {
     ".json",
     ".py",
     ".sh",
-    ".md",
     ".css",
     ".html",
     ".swift",
@@ -85,7 +82,7 @@ suffixes = {
     ".yaml",
     ".yml",
 }
-for area in ("cmd", "internal", "sdk", "integrations", "docs", "prototype", "scripts"):
+for area in ("cmd", "internal", "sdk", "integrations", "prototype", "scripts"):
     for p in sorted((ROOT / area).rglob("*")):
         if p.is_file() and p.suffix in suffixes and "__pycache__" not in p.parts:
             if p.name.endswith((".spdx.json", ".meta.json")) or p.name in (
@@ -101,18 +98,18 @@ standalone = {
     "dist/security-diff-mac": (mac, 0o755),
 }
 for f in (
-    *shared_docs,
+    *shared_assets,
+    *DESKTOP_DOCS,
     "prototype/security-diff.html",
     "scripts/install.py",
     "scripts/check-codex.py",
     "scripts/build-opensca-db.py",
-    "integrations/skills/security-diff/SKILL.md",
     "integrations/ci/check.sh",
     "sdk/security-diff.mjs",
 ):
-    include(standalone, f)
+    standalone[f] = public[f]
 for f in sorted(public):
-    if f.startswith("docs/") or f.startswith("integrations/claude/"):
+    if f.startswith("integrations/claude/"):
         standalone[f] = public[f]
 # Preserve the pre-signed LaunchServices bundle including its resources.
 bundle = DIST / "Security Diff.app"
@@ -169,7 +166,7 @@ codex[prefix + "hooks/hooks.json"] = (
     0o644,
 )
 skill = (
-    public["integrations/skills/security-diff/SKILL.md"][0]
+    public[SKILL][0]
     .decode()
     .replace("`'@BINARY@'", "`" + plugin_binary)
 )
