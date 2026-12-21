@@ -1,0 +1,28 @@
+<idea-plugin>
+  <id>dev.securitydiff.local</id>
+  <name>Security Diff</name>
+  <version>0.2.0</version>
+  <vendor>Security Diff</vendor>
+  <idea-version since-build="233"/>
+  <depends>com.intellij.modules.platform</depends>
+  <description><![CDATA[
+    在可信本地项目中离线检查工作区变更。通过状态栏定位问题，点击行内影响或行号旁的标记，确认分享范围并复制草稿。
+    在 Tools → Security Diff 可打开报告、复查、复制草稿或暂停自动检查。
+  ]]></description>
+  <extensions defaultExtensionNs="com.intellij">
+    <postStartupActivity implementation="dev.securitydiff.idea.Actions$Startup"/>
+    <statusBarWidgetFactory id="SecurityDiff.Changes" implementation="dev.securitydiff.idea.ChangeStatus"/>
+    <notificationGroup id="Security Diff" displayType="BALLOON"/>
+  </extensions>
+  <actions>
+    <group id="SecurityDiff.Group" text="Security Diff" popup="true">
+      <add-to-group group-id="ToolsMenu" anchor="last" />
+      <action id="SecurityDiff.Locate" class="dev.securitydiff.idea.Actions$Locate" text="定位并处理安全变化" />
+      <action id="SecurityDiff.Review" class="dev.securitydiff.idea.Actions$Review" text="复查本地变更并打开报告" />
+      <action id="SecurityDiff.Deep" class="dev.securitydiff.idea.Actions$Deep" text="使用已安装的离线引擎复查" />
+      <action id="SecurityDiff.Copy" class="dev.securitydiff.idea.Actions$Copy" text="复制无需权限确认的修复草稿" />
+      <separator/>
+      <action id="SecurityDiff.Toggle" class="dev.securitydiff.idea.Actions$Auto" text="本次会话自动检查" />
+    </group>
+  </actions>
+</idea-plugin>

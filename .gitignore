@@ -1,0 +1,14 @@
+/dist/
+/out/
+/.cache/
+/.tools/
+/node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+*.sarif
+*.spdx.json
+*.vsix
+*.zip
+*.log

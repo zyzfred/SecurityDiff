@@ -1,0 +1,50 @@
+{
+  "name": "security-diff",
+  "displayName": "Security Diff",
+  "publisher": "security-diff",
+  "version": "0.2.0",
+  "description": "本地检查工作区变更。在行内查看新增风险，选择要交给 AI 的修复要求。",
+  "license": "Apache-2.0",
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Linters", "Other"],
+  "keywords": ["security", "diff", "offline", "secrets", "MCP"],
+  "main": "./extension.js",
+  "extensionKind": ["workspace"],
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "contributes": {
+    "commands": [
+      { "command": "securityDiff.scan", "category": "Security Diff", "title": "复查本地变更" },
+      { "command": "securityDiff.deepScan", "category": "Security Diff", "title": "用已安装的离线引擎复查变更" },
+      { "command": "securityDiff.open", "category": "Security Diff", "title": "查看风险与权限变化", "icon": "$(shield)" },
+      { "command": "securityDiff.locate", "category": "Security Diff", "title": "定位并处理安全变化", "icon": "$(shield)" },
+      { "command": "securityDiff.select", "category": "Security Diff", "title": "选择并复制修复草稿" }
+    ],
+    "menus": {
+      "scm/title": [{ "command": "securityDiff.open", "when": "scmProvider == git", "group": "navigation@8" }],
+      "editor/title": [{ "command": "securityDiff.locate", "when": "securityDiff.fileHasFindings", "group": "navigation@8" }],
+      "editor/context": [{ "command": "securityDiff.locate", "when": "securityDiff.fileHasFindings", "group": "1_modification@7" }]
+    },
+    "configuration": {
+      "title": "Security Diff",
+      "properties": {
+        "securityDiff.autoScan": {
+          "type": "boolean",
+          "scope": "machine",
+          "default": true,
+          "description": "在受信任的本地工作区自动检查落盘的变更。关闭后仍可从命令面板手动复查。"
+        },
+        "securityDiff.inline": {
+          "type": "boolean",
+          "scope": "machine",
+          "default": true,
+          "description": "在工作树的受影响行显示业务影响和权限选择入口。关闭后保留可点击的安全计数与问题列表。"
+        }
+      }
+    }
+  },
+  "scripts": { "test": "node --test test/*.test.js" }
+}

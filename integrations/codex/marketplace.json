@@ -1,0 +1,12 @@
+{
+  "name": "security-diff-local",
+  "interface": {"displayName":"Security Diff"},
+  "plugins": [
+    {
+      "name": "security-diff",
+      "source": {"source":"local","path":"./plugins/security-diff"},
+      "policy": {"installation":"AVAILABLE","authentication":"ON_INSTALL"},
+      "category":"Developer Tools"
+    }
+  ]
+}

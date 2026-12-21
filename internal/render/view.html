@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-@CSSHASH@'; script-src 'sha256-@JSHASH@'; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Security Diff</title>
+<style>@STYLE@</style>
+</head>
+<body>
+<header class="bar">
+ <div class="bar-inner">
+  <div class="brand"><svg viewBox="0 0 30 32" height="26" width="25" aria-hidden="true"><path d="M15 1 28 6v10c0 6-5 11-13 15C7 27 2 22 2 16V6Z" fill="currentColor"/><path d="M8 11h7m1 9h6m-3-3v6" stroke="var(--paper)" stroke-width="2.2" stroke-linecap="round"/></svg>Security Diff</div>
+  <span id="project"></span>
+  <div class="push"></div>
+  <span id="mode"></span>
+  <button id="rescan" class="plain" hidden>重新检查</button>
+ </div>
+</header>
+<main>
+ <div class="overview">
+  <h1 id="summary" aria-live="polite"></h1>
+  <span id="scope"></span>
+  <div class="push"></div>
+  <details class="coverage">
+   <summary id="coverage"></summary>
+   <div class="coverage-body"><ul id="statusList"></ul><p id="stamp"></p></div>
+  </details>
+ </div>
+ <div id="newVersion" role="status" hidden>
+  <span>已有更新的检查结果。当前草稿已保留，切换后会清空。</span>
+  <button class="link" id="latest">查看最新</button>
+ </div>
+ <section id="resolved" hidden><h2>复查时未再命中</h2><ul></ul><p>仍需通过业务测试确认实际效果。</p></section>
+ <section id="empty" hidden><span id="emptyIcon" aria-hidden="true"></span><h2></h2><p></p></section>
+ <div id="review" class="review">
+  <aside id="rail">
+   <div class="rail-head"><strong id="progress"></strong><button id="all" class="link">全部加入</button></div>
+   <nav id="list" aria-label="风险项"></nav>
+   <div id="pager">
+    <button id="prev" class="plain" aria-label="上一项"></button>
+    <span id="position"></span>
+    <button id="next" class="plain" aria-label="下一项"></button>
+    <button id="pick" class="plain" aria-expanded="false" aria-controls="list">查看列表</button>
+   </div>
+  </aside>
+  <div class="focus">
+   <article id="detail" aria-label="安全差异"></article>
+   <div id="liveMessage" role="alert" hidden></div>
+   <section id="composer">
+    <div class="draft-head">
+     <button id="expand" class="plain" aria-expanded="false" aria-controls="task" hidden>查看草稿</button>
+     <span id="taskCount"></span>
+     <span id="sendState"></span>
+     <div class="push"></div>
+     <button class="link" id="clear" hidden>清空选择</button>
+    </div>
+    <div id="task" tabindex="0" hidden></div>
+    <div class="actions">
+     <span id="nextStep" aria-live="polite"></span>
+     <button id="copy" class="primary" hidden>复制草稿</button>
+     <button id="queue" class="primary" title="确认后交给生成此报告的 Codex 会话" hidden>交给原会话</button>
+    </div>
+   </section>
+   <div id="notes"></div>
+  </div>
+ </div>
+ <footer><span id="foot"></span><span id="version"></span></footer>
+</main>
+<div role="status" id="toast" hidden></div>
+<script type="application/json" id="data">@DATA@</script>
+<script>@SCRIPT@</script>
+</body>
+</html>

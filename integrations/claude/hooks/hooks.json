@@ -1,0 +1,6 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [{"hooks": [{"type":"command","command":"\"$HOME/.security-diff/bin/security-diff\" hook --host claude","async":true,"timeout":25}]}],
+    "Stop": [{"hooks": [{"type":"command","command":"\"$HOME/.security-diff/bin/security-diff\" hook --host claude","async":true,"timeout":25}]}]
+  }
+}

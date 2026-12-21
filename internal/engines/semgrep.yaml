@@ -1,0 +1,36 @@
+# Original local rules. No registry references or code from the scanned project.
+rules:
+  - id: tls-python
+    message: Review disabled TLS verification.
+    severity: ERROR
+    languages: [python]
+    pattern-either:
+      - pattern: requests.$METHOD(..., verify=False, ...)
+      - pattern: httpx.$METHOD(..., verify=False, ...)
+  - id: tls-node
+    message: Restore TLS verification.
+    severity: ERROR
+    languages: [javascript, typescript]
+    pattern: process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0"
+  - id: tls-go
+    message: Review disabled TLS verification.
+    severity: WARNING
+    languages: [go]
+    pattern: 'tls.Config{..., InsecureSkipVerify: true, ...}'
+  - id: html-write
+    message: Check the source and encoding of dynamic HTML.
+    severity: WARNING
+    languages: [javascript, typescript]
+    patterns:
+      - pattern: $EL.innerHTML = $VALUE
+      - pattern-not: $EL.innerHTML = "..."
+  - id: shell-python
+    message: Review shell execution and argument boundaries.
+    severity: WARNING
+    languages: [python]
+    pattern: subprocess.$METHOD(..., shell=True, ...)
+  - id: sql-python
+    message: Prefer parameter binding for dynamic SQL values.
+    severity: WARNING
+    languages: [python]
+    pattern: $DB.execute(f"...{...}...", ...)
