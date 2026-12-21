@@ -1,7 +1,5 @@
 # 版本记录
 
-## 1. [直接执行]
-
 ### [v0.2.0](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.2.0) · Tiny432 · 小小 · 代码安全差异原型
 
 首次公开预览。[直接体验](https://zyzfred.github.io/SecurityDiff/)。源码、[单文件演示](prototype/security-diff.html)、Apple 芯片 Mac 安装包、Codex 本地目录、VSIX 与 IDEA 插件来自同一个版本。安装前请核对 [SHA256SUMS](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/SHA256SUMS)。
@@ -11,8 +9,6 @@
 - **理解影响**　相册分享场景展示改动前、当前和拟议权限。模拟下载无需访问真实文件。只有明确的选择才会进入交接草稿。
 - **控制交接**　原生窗口核对文件版本、展示提示词全文、等待确认后交给原会话。过期结果不可提交，重复的同一请求受保护。
 - **嵌入与导出**　CLI、Node 适配器、CI 脚本及 JSON v1。内置离线规则，可选 Semgrep、Trivy、OpenSCA。支持 SARIF 2.1.0 与 SPDX 2.3 JSON。
-
-## 2. [深度交互]
 
 ### 适用范围
 
