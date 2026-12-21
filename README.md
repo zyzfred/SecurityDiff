@@ -6,7 +6,6 @@
 
 Tiny432（小小）是一个为 AI 编程设计的开源安全差异插件（Security Diff）。它在一轮编程结束或编辑器文件落盘后检查变更，把风险标在相关行，按你的选择生成给 AI 的修复草稿。基础检查在本机完成，无需注册账号、配置密钥或调用模型。
 
-## 1. [直接执行]
 
 ### 先用相册试一次
 
@@ -55,8 +54,6 @@ make demo
 ./dist/security-diff scan --root /path/to/project --report auto
 ./dist/security-diff open --root /path/to/project
 ```
-
-## 2. [深度交互]
 
 ### 检查什么，哪些事情需要人决定
 
