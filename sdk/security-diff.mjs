@@ -13,6 +13,6 @@ export async function scan(binary,root,{base,all=false,staged=false,engines=[],s
  if(engines.length)args.push('--engines',engines.join(','))
  const {stdout}=await execute(binary,args,{signal,encoding:'utf8',maxBuffer:32*1024*1024,timeout:100000,windowsHide:true})
  const report=JSON.parse(stdout)
- if(report.version!==1||!Array.isArray(report.findings))throw new Error('Unsupported Security Diff output')
+ if(report.version!==1||!Array.isArray(report.findings))throw new Error('Unsupported Tiny432 output')
  return report
 }

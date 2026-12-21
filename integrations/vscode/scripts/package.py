@@ -34,10 +34,12 @@ def build(args):
         for name in ("package.json", "README.md", "extension.js", "runtime.js", "webview.js", "presentation.js"):
             entry(archive, "extension/" + name, (BASE / name).read_bytes())
         entry(archive, "extension/panel.html", panel())
+        entry(archive, "extension/" + info["icon"], (ROOT / "docs/assets/mark.png").read_bytes())
         binary.add(archive, "extension")
         entry(archive, "[Content_Types].xml", f"""<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="json" ContentType="application/json" />
+  <Default Extension="png" ContentType="image/png" />
   <Default Extension="js" ContentType="application/javascript" />
   <Default Extension="html" ContentType="text/html" />
   <Default Extension="md" ContentType="text/markdown" />
@@ -61,10 +63,12 @@ def build(args):
       <Property Id="Microsoft.VisualStudio.Code.ExecutesCode" Value="true"/>
     </Properties>
     <License>extension/LICENSE.txt</License>
+    <Icon>extension/{info["icon"]}</Icon>
   </Metadata>
   <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation>
   <Dependencies/>
   <Assets>
+    <Asset Type="Microsoft.VisualStudio.Services.Icons.Default" Path="extension/{info["icon"]}" Addressable="true"/>
     <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/>
     <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true"/>
     <Asset Type="Microsoft.VisualStudio.Services.Content.License" Path="extension/LICENSE.txt" Addressable="true"/>

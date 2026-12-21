@@ -55,7 +55,7 @@ func TestCommands(t *testing.T) {
 		{[]string{"scan", "--root", root, "--engines", "unknown"}, 2, ""},
 		{[]string{"scan", "--root", root, "--format", "sarif"}, 0, "2.1.0"},
 		{[]string{"scan", "--root", root, "--format", "spdx"}, 0, "SPDX-2.3"},
-		{[]string{"scan", "--root", root, "--format", "html"}, 0, "Security Diff"},
+		{[]string{"scan", "--root", root, "--format", "html"}, 0, "Tiny432 · 小小 · 代码安全差异"},
 		{[]string{"scan", "--root", root, "--format", "json", "--report", "auto", "--spdx", filepath.Join(out, "inventory.json"), "--sarif", filepath.Join(out, "findings.json")}, 0, "reportPath"},
 		{[]string{"scan", "--root", root, "--fail-on", "medium"}, 1, "SD.CODE.002"},
 		{[]string{"scan", "--root", root, "--report", filepath.Join(out, "result.html")}, 0, "result.html"},

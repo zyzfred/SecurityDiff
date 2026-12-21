@@ -23,7 +23,7 @@ import (
 	"securitydiff/internal/review"
 )
 
-const help = `Security Diff · 本地安全变更审查
+const help = `Tiny432 · 小小 · 本地安全变更审查
 
   scan     [--root DIR] [--base REF | --all | --staged] [--format text|json|sarif|spdx|html]
            [--report auto|FILE] [--engines semgrep,trivy,opensca] [--import TOOL=FILE]

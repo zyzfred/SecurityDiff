@@ -17,7 +17,7 @@ from zipfile import ZipFile
 BASE = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(BASE.parent))
-from editor_package import Engine, entry, parser
+from editor_package import Engine, ROOT, entry, parser
 
 VERSION = "233.15619.7"
 JB = "https://www.jetbrains.com/intellij-repository/releases/com/jetbrains/intellij/platform/"
@@ -85,6 +85,9 @@ def build(args, tmp):
 
     jar_bytes = io.BytesIO()
     with ZipFile(jar_bytes, "w") as jar:
+        icon = (ROOT / "docs/assets/mark.svg").read_text()
+        icon = icon.replace('width="120" height="128"', 'width="40" height="40"')
+        entry(jar, "META-INF/pluginIcon.svg", icon)
         for folder in [compiled, BASE / "src/main/resources"]:
             for f in sorted(folder.rglob("*")):
                 if f.is_file():

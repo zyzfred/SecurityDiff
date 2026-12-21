@@ -1,6 +1,6 @@
 {
   "name": "security-diff-local",
-  "interface": {"displayName":"Security Diff"},
+  "interface": {"displayName":"Tiny432 · 小小"},
   "plugins": [
     {
       "name": "security-diff",

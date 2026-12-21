@@ -138,7 +138,7 @@ final class Bridge {
                     return data;
                 }
             });
-            var reader = new Thread(output, "Security Diff result reader");
+            var reader = new Thread(output, "Tiny432 result reader");
             reader.setDaemon(true);
             reader.start();
             if (!process.waitFor(timeout, TimeUnit.SECONDS) || process.exitValue() != 0)

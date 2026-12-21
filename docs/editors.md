@@ -12,7 +12,7 @@
 4. 选择“仅预览”复制收回下载权限的修复草稿，或选择“预览和下载”复制保留授权的验收草稿。按 Esc 取消。要看完整依据、记住项目选择或批量处理，选择“打开完整报告”或点击源代码管理标题栏的盾牌。批量加入不会替用户决定分享范围。
 5. 修改完成后，在报告中点“重新检查”，或等待本地自动复查。若改动仅在 Git 暂存区，而实际工作树内容已不同，请用 CLI 的 `scan --staged` 单独审查暂存版本。
 
-命令面板可搜索 **Security Diff**。
+命令面板可搜索 **Tiny432**。
 
 | 操作 | 结果 |
 | --- | --- |
@@ -34,7 +34,7 @@
 
 1. 在 **Settings → Plugins → 齿轮 → Install Plugin from Disk** 选择 `security-diff-idea-<平台>.zip`。保留 ZIP 原样，按提示重启。[JetBrains 本地安装说明](https://www.jetbrains.com/help/idea/managing-plugins.html#install_plugin_from_disk)。
 2. 在可信项目中打开文件，保存或等待 IDE 刷新。约 800 毫秒后开始检查。点击状态栏“安全变化”定位问题，或点击行尾的影响说明、行号旁标记，原地选择分享范围并复制草稿。长行或已有其他行尾批注时，说明会另占一行。未保存的文档不绘制标记。
-3. **Tools → Security Diff** 可定位问题、手动复查、选择额外引擎、复制全部无需权限确认的草稿，或暂停本次会话的自动检查。项目处于安全模式时不执行，见 [JetBrains Trusted Project](https://plugins.jetbrains.com/docs/intellij/trusted-projects.html)。
+3. **Tools → Tiny432** 可定位问题、手动复查、选择额外引擎、复制全部无需权限确认的草稿，或暂停本次会话的自动检查。项目处于安全模式时不执行，见 [JetBrains Trusted Project](https://plugins.jetbrains.com/docs/intellij/trusted-projects.html)。
 4. “查看完整报告”会在浏览器打开本地 HTML。该静态快照可预览和复制当时的草稿，无法核实后续文件变化。需要核对当前文件时，请使用 IDE 的原地复制或复查动作。要记住本项目的分享权限，可使用 CLI 的 `memory` 命令。独立比对视图能否显示行内标记取决于 IDE 能否关联到实际工作树文档。
 
 ## 2. [深度交互]

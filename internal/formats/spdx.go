@@ -130,10 +130,10 @@ func SPDX(r core.Report) ([]byte, error) {
 	}
 	doc := object{
 		"spdxVersion": "SPDX-2.3", "SPDXID": document, "dataLicense": "CC0-1.0",
-		"name": "Security Diff package inventory", "comment": comment,
+		"name": "Tiny432 package inventory", "comment": comment,
 		"creationInfo": object{
 			"created":  when.UTC().Format(time.RFC3339),
-			"creators": []string{"Tool: Security Diff-" + core.Version},
+			"creators": []string{"Tool: Tiny432-" + core.Version},
 		},
 		"packages": packages, "relationships": relations,
 	}

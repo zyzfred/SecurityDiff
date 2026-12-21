@@ -194,7 +194,7 @@ func SARIF(r core.Report) ([]byte, error) {
 	return json.Marshal(object{
 		"$schema": sarifSchema, "version": "2.1.0",
 		"runs": []object{{
-			"tool":        object{"driver": object{"name": "Security Diff", "semanticVersion": core.Version, "rules": rules}},
+			"tool":        object{"driver": object{"name": "Security Diff", "fullName": "Tiny432 · 代码安全差异", "semanticVersion": core.Version, "rules": rules}},
 			"invocations": []object{invocation},
 			"results":     results,
 			"properties":  object{"scope": scope(r), "files": r.Files, "skipped": r.Skipped, "partial": len(gaps) > 0},

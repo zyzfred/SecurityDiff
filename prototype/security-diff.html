@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-AYM6LXsopkwwtslTGRFn9Ge1F+QxxfGyu/o25PLeXgY='; script-src 'sha256-vFL/jOd02UcdYlElcIqatTWdUGuVBCg1/3QBAcWnTDo='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-qADtDJKsBA03KU0eVAp75Yq7dHu96JarLmRXw12hkNE='; script-src 'sha256-IndjcBnEks1TF4Q8fEIe+nHio30Ilmctfvlkb7HlhZ0='; base-uri 'none'; form-action 'none'; object-src 'none'; connect-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Security Diff</title>
+<title>Tiny432 · 小小 · 代码安全差异</title>
+<meta name="description" content="Tiny432（小小）把权限、密钥、依赖及 AI 工具风险标在代码变更旁。先看影响，再决定是否生成修复草稿。">
 <style>:root{
  color-scheme:light dark;
  --paper:#fff;--base:#f6f7f8;--ink:#172422;--sub:#475957;--mute:#5e6c6c;--line:#dae1df;--light:#edf0ee;
@@ -50,8 +51,13 @@ body:has(.single) :is(main,.bar-inner),body:has(#review[hidden]) :is(main,.bar-i
 .bar-inner{height:57px;flex-wrap:nowrap;gap:14px}
 .brand{font:700 17px/1.1 "Avenir Next","Segoe UI",sans-serif;letter-spacing:-.5px;white-space:nowrap;gap:7px;flex-wrap:nowrap}
 .brand svg{color:var(--brand)}
+.brand .purpose{font:550 12px/1.35 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--sub);letter-spacing:0}
 #project{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;line-height:1.4;border-left:1px solid var(--line);padding-left:14px;color:var(--sub);font-size:13px}
 #mode,#rescan{flex-shrink:0;font-size:12px}
+.get-plugin{font-size:12px;font-weight:600;color:var(--brand);flex-shrink:0;text-decoration:none;padding:5px 8px;border-radius:5px;background:var(--tint)}
+.get-plugin:hover{text-decoration:underline}
+.get-plugin:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(max-width:350px){.bar-inner:has(.get-plugin) #mode{display:none}}
 #mode{color:var(--brand)}
 #mode:before{content:"";display:inline-block;width:6px;height:6px;background:currentColor;border-radius:50%;margin-right:6px;vertical-align:2px}
 .archived #mode{color:var(--mute)}
@@ -325,7 +331,7 @@ footer{justify-content:space-between;color:var(--mute);font-size:11px;margin:16p
 <body>
 <header class="bar">
  <div class="bar-inner">
-  <div class="brand"><svg viewBox="0 0 30 32" height="26" width="25" aria-hidden="true"><path d="M15 1 28 6v10c0 6-5 11-13 15C7 27 2 22 2 16V6Z" fill="currentColor"/><path d="M8 11h7m1 9h6m-3-3v6" stroke="var(--paper)" stroke-width="2.2" stroke-linecap="round"/></svg>Security Diff</div>
+  <div class="brand"><svg viewBox="0 0 30 32" height="26" width="25" aria-hidden="true"><path d="M15 1 28 6v10c0 6-5 11-13 15C7 27 2 22 2 16V6Z" fill="currentColor"/><path d="M8 11h7m1 9h6m-3-3v6" stroke="var(--paper)" stroke-width="2.2" stroke-linecap="round"/></svg>Tiny432<span class="purpose">小小</span></div>
   <span id="project"></span>
   <div class="push"></div>
   <span id="mode"></span>
@@ -502,6 +508,18 @@ footer{justify-content:space-between;color:var(--mute);font-size:11px;margin:16p
 
   // Everything from the repository is text. No HTML injection, links to
   // workspace commands, or outbound requests are permitted.
+  if(r.scope==='demo'){
+    document.title='Tiny432 · 小小 | 代码安全差异演示';
+    // Only the public synthetic demo gets an exit to the repository.
+    // Offline reports and host panels never render external links.
+    if(!native && location.origin==='https://zyzfred.github.io' && location.pathname.startsWith('/SecurityDiff/')){
+      const projectLink=make('a','获取插件 ↗','get-plugin');
+      projectLink.href='https://github.com/zyzfred/SecurityDiff#readme';
+      projectLink.rel='noopener noreferrer';projectLink.target='_blank';
+      projectLink.setAttribute('aria-label','在 GitHub 查看 Tiny432 的安装说明（新标签页）');
+      $('mode').after(projectLink);
+    }
+  }
   $('project').textContent=project;
   $('mode').textContent=archived?'历史快照':r.scope==='demo'?'交互示例':live?'本机检查':'离线报告';
   $('scope').textContent=scope[r.scope]+' · '+r.files+' 个文件';
@@ -512,7 +530,7 @@ footer{justify-content:space-between;color:var(--mute);font-size:11px;margin:16p
   const when=r.scope==='demo'?'示例数据':new Date(r.created).toLocaleString('zh-CN',{hour12:false});
   $('stamp').textContent=packages+' 个组件 · '+r.elapsedMs+' ms · '+when;
   $('foot').textContent=archived?'这是历史记录，不能向原会话提交。': r.scope==='demo'?'模拟配置 · 不改文件，不发送任务':when+' · 本地检查';
-  $('version').textContent='Security Diff '+version;
+  $('version').textContent='Tiny432 · v'+version;
   $('rescan').prepend(icon('refresh'));$('copy').prepend(icon('copy'));$('queue').prepend(icon('send'));
   if(archived)document.body.classList.add('archived');
   if(!live&&!archived&&r.scope!=='demo'){
@@ -641,7 +659,7 @@ footer{justify-content:space-between;color:var(--mute);font-size:11px;margin:16p
     const rows=rowsOf(f);if(!rows.length)return;
     const preview=d.choice==='preview',chosen=preview||d.choice==='both';
     const card=make('section',undefined,'access');
-    
+
     const grid=make('table');grid.setAttribute('aria-label','不同版本的访问权限');
     const head=grid.createTHead().insertRow();
     for(const label of [f.impact.actor,'改动前','当前',...(chosen?['拟调整为']:[])]){

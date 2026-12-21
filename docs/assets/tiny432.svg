@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 215 38" width="645" height="114" role="img" aria-label="Tiny432 · 小小">
+  <style>@media (prefers-color-scheme: dark) { text { fill:#8cddbf } }</style>
+  <g transform="translate(3 3)">
+  <path d="M15 1 28 6v10c0 6-5 11-13 15C7 27 2 22 2 16V6Z" fill="#116854"/>
+  <path d="M8 11h7m1 9h6m-3-3v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  </g>
+  <text x="40" y="29" font-family="Avenir Next, Inter, Helvetica Neue, Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="-.45" fill="#116854">Tiny432</text>
+  <path stroke="#8daea4" stroke-width="1" d="M155 10v18"/>
+  <text x="165" y="26" font-size="18" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-weight="600" fill="#116854">小小</text>
+</svg>

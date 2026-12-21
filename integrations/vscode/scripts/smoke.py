@@ -61,7 +61,7 @@ with tempfile.TemporaryDirectory(prefix="sd-host-", dir=short) as scratch:
                    check=True, cwd=tmp, timeout=90, env=env)
     installed = next(extensions.glob("security-diff.security-diff-*"), None)
     if not installed:
-        raise SystemExit("Installed Security Diff extension not found")
+        raise SystemExit("Installed Tiny432 extension not found")
     tests = installed / "host.cjs"
     shutil.copyfile(Path(__file__).resolve().parents[1] / "test/host.cjs", tests)
     # The macOS bin/code shim detaches before test completion. Use the corresponding

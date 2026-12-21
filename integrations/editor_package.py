@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def parser(editor):
-    p = argparse.ArgumentParser(description=f"Bundle the Security Diff {editor} plugin")
+    p = argparse.ArgumentParser(description=f"Bundle the Tiny432 {editor} plugin")
     p.add_argument("binary", type=Path, nargs="?", default=ROOT / "dist/security-diff",
-                   help="path to the compiled Security Diff Go binary")
+                   help="path to the compiled Tiny432 Go binary")
     p.add_argument("--out", type=Path, default=ROOT / "dist")
     return p
 

@@ -184,11 +184,11 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard let button = status?.button else { return }
         let active = recent.contains { $0.needsAttention }
         let symbol = indexError ? "questionmark.circle" : active ? "exclamationmark.shield.fill" : "shield"
-        button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Security Diff")
+        button.image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Tiny432 代码安全差异")
         button.image?.isTemplate = true
         button.imagePosition = .imageLeading
         button.title = count == 0 ? "" : (count > 99 ? " 99+" : " " + String(count))
-        button.toolTip = indexError ? "Security Diff · 无法读取最近检查" : "Security Diff · 最近检查中有 \(count) 项发现"
+        button.toolTip = indexError ? "Tiny432 · 无法读取最近检查" : "Tiny432 · 最近检查中有 \(count) 项发现"
         button.setAccessibilityLabel(button.toolTip)
     }
 
@@ -208,14 +208,14 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let menu = NSMenu()
         let heading = indexError ? "无法读取本地记录" : recent.isEmpty ? "暂无本地报告" :
             "最近 \(recent.count) 份检查 · \(count) 项发现"
-        menu.addItem(withTitle: "Security Diff", action: nil, keyEquivalent: "")
+        menu.addItem(withTitle: "Tiny432 · 小小", action: nil, keyEquivalent: "")
         menu.addItem(withTitle: heading, action: nil, keyEquivalent: "")
         if recent.contains(where: { $0.archived }) {
             menu.addItem(withTitle: "历史快照不重复计数", action: nil, keyEquivalent: "")
         }
         menu.addItem(.separator())
         if recent.isEmpty {
-            menu.addItem(withTitle: "打开 Security Diff", action: #selector(openLatest), keyEquivalent: "").target = self
+            menu.addItem(withTitle: "打开 Tiny432", action: #selector(openLatest), keyEquivalent: "").target = self
         }
         let more = NSMenu(title: "更多记录")
         let date = ISO8601DateFormatter()
@@ -242,7 +242,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         menu.addItem(.separator())
         menu.addItem(withTitle: "刷新记录", action: #selector(reloadMenu), keyEquivalent: "r").target = self
-        menu.addItem(withTitle: "退出 Security Diff", action: #selector(quit), keyEquivalent: "q").target = self
+        menu.addItem(withTitle: "退出 Tiny432", action: #selector(quit), keyEquivalent: "q").target = self
         return menu
     }
 
@@ -330,7 +330,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let size = NSSize(width: 482, height: min(828, bounds.height - 32))
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-        window.title = "Security Diff"
+        window.title = "Tiny432"
         window.minSize = NSSize(width: min(432, bounds.width - 24), height: min(446, bounds.height - 24))
         window.isReleasedWhenClosed = false
         window.delegate = self
@@ -357,7 +357,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let viewer = Report(launch)
         report = viewer
         let view = viewer.createView()
-        browserWindow.title = (launch.archived ? "历史快照 · " : "") + (entry?.project ?? "Security Diff")
+        browserWindow.title = (launch.archived ? "历史快照 · " : "") + (entry?.project ?? "Tiny432")
         browserWindow.contentView = view
         viewer.onLoad = { [weak self] in self?.reloadMenu() }
         viewer.failure = { [weak self] in self?.showEmpty(unavailable: true) }
@@ -369,7 +369,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func showEmpty(unavailable: Bool) {
         releaseReport()
         let target = reportWindow()
-        target.title = "Security Diff"
+        target.title = "Tiny432"
         let icon = NSImageView()
         icon.image = NSImage(systemSymbolName: unavailable ? "exclamationmark.shield" : "shield", accessibilityDescription: nil)
         icon.symbolConfiguration = .init(pointSize: 32, weight: .regular)
@@ -428,7 +428,7 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func appMenu() -> NSMenu {
         let menu = NSMenu()
         let app = NSMenu()
-        app.addItem(withTitle: "退出 Security Diff", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        app.addItem(withTitle: "退出 Tiny432", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let file = NSMenu(title: "文件")
         file.addItem(withTitle: "关闭", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         let edit = NSMenu(title: "编辑")
@@ -461,7 +461,7 @@ enum SecurityDiffApp {
             #endif
         } catch {
             let text = (error as? SafetyError ?? .action).rawValue
-            FileHandle.standardError.write(Data(("Security Diff · " + text + "\n").utf8))
+            FileHandle.standardError.write(Data(("Tiny432 · " + text + "\n").utf8))
             exit(2)
         }
     }

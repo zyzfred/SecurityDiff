@@ -18,6 +18,7 @@ test: build
 	python3 scripts/test-e2e.py
 	python3 scripts/test-install.py
 check: test demo
+	python3 scripts/test-docs.py
 	$(GO) test -race ./...
 	node --test integrations/vscode/test/*.test.js
 	node integrations/vscode/test/native.cjs $(BIN)

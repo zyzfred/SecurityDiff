@@ -42,8 +42,13 @@ body:has(.single) :is(main,.bar-inner),body:has(#review[hidden]) :is(main,.bar-i
 .bar-inner{height:57px;flex-wrap:nowrap;gap:14px}
 .brand{font:700 17px/1.1 "Avenir Next","Segoe UI",sans-serif;letter-spacing:-.5px;white-space:nowrap;gap:7px;flex-wrap:nowrap}
 .brand svg{color:var(--brand)}
+.brand .purpose{font:550 12px/1.35 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--sub);letter-spacing:0}
 #project{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;line-height:1.4;border-left:1px solid var(--line);padding-left:14px;color:var(--sub);font-size:13px}
 #mode,#rescan{flex-shrink:0;font-size:12px}
+.get-plugin{font-size:12px;font-weight:600;color:var(--brand);flex-shrink:0;text-decoration:none;padding:5px 8px;border-radius:5px;background:var(--tint)}
+.get-plugin:hover{text-decoration:underline}
+.get-plugin:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(max-width:350px){.bar-inner:has(.get-plugin) #mode{display:none}}
 #mode{color:var(--brand)}
 #mode:before{content:"";display:inline-block;width:6px;height:6px;background:currentColor;border-radius:50%;margin-right:6px;vertical-align:2px}
 .archived #mode{color:var(--mute)}

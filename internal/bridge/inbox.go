@@ -287,7 +287,7 @@ func ticket(home string, item Entry) (string, error) {
 
 func noticeFor(s Store, r core.Report) string {
 	x := entry(s, r, true)
-	text := fmt.Sprintf("Security Diff · %d 个变更文件 · %d 项待确认", r.Files, x.Count)
+	text := fmt.Sprintf("Tiny432 · %d 个变更文件 · %d 项待确认", r.Files, x.Count)
 	if x.Count > 0 {
 		text += " · " + x.Effect
 		name := filepath.Base(x.Path)

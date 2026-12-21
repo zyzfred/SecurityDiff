@@ -284,7 +284,7 @@ func ConfigureTools() {
 	}
 }
 func Brief(r core.Report) string {
-	prefix := fmt.Sprintf("Security Diff · %d 个文件 · %d 项待确认", r.Files, len(r.Findings))
+	prefix := fmt.Sprintf("Tiny432 · %d 个文件 · %d 项待确认", r.Files, len(r.Findings))
 	if r.Partial {
 		prefix += " · 部分覆盖"
 	}

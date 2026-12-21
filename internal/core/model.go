@@ -1,4 +1,4 @@
-// Package core holds the portable, sanitized Security Diff contract.
+// Package core holds the portable, sanitized report contract for Tiny432.
 package core
 
 const Version = "0.2.0"

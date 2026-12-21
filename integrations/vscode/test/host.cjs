@@ -27,7 +27,7 @@ exports.run = async () => {
   if (process.env.SD_TEST_MODE === 'restricted') {
     assert.equal(vscode.workspace.isTrusted, false);
     await wait(1500);
-    assert.equal(vscode.languages.getDiagnostics().some(([, ds]) => ds.some(d => d.source === 'Security Diff')), false);
+    assert.equal(vscode.languages.getDiagnostics().some(([, ds]) => ds.some(d => d.source === 'Tiny432')), false);
     await assert.rejects(fs.stat(path.join(dir, '..', 'private')), {code: 'ENOENT'});
     await fs.writeFile(path.join(dir, '..', 'restricted'), 'ok');
     return;
@@ -38,7 +38,7 @@ exports.run = async () => {
   await plugin.activate();
   const src = vscode.Uri.file(path.join(dir, 'settings.ts'));
   const access = vscode.Uri.file(path.join(dir, 'access.json'));
-  const rows = uri => vscode.languages.getDiagnostics(uri).filter(d => d.source === 'Security Diff');
+  const rows = uri => vscode.languages.getDiagnostics(uri).filter(d => d.source === 'Tiny432');
   const doc = await vscode.workspace.openTextDocument(src);
   await vscode.window.showTextDocument(doc);
   await until(() => rows(src).some(d => d.code === 'SD.SECRET.002'), 'native alert');
@@ -54,7 +54,7 @@ exports.run = async () => {
   if (!git.getRepository(src)) await git.openRepository(vscode.workspace.workspaceFolders[0].uri);
   await until(() => git.getRepository(src), 'Git repository');
   const before = git.toGitUri(src, 'HEAD');
-  await vscode.commands.executeCommand('vscode.diff', before, src, 'Security Diff fixture');
+  await vscode.commands.executeCommand('vscode.diff', before, src, 'Tiny432 fixture');
   await until(() => vscode.window.tabGroups.activeTabGroup.activeTab?.input instanceof vscode.TabInputTextDiff, 'Git diff');
   assert.equal(rows(before).length, 0);
   await until(async () => (await actions(src)).some(a => a.command?.command === 'securityDiff.copyFinding'),
@@ -94,7 +94,7 @@ exports.run = async () => {
   await vscode.commands.executeCommand('securityDiff.open');
   await until(() => vscode.window.tabGroups.all.flatMap(g => g.tabs)
     .some(t => t.input instanceof vscode.TabInputWebview && t.input.viewType.includes('securityDiff.review') &&
-      t.label.includes('Security Diff · 2 · ')), 'embedded report and webview handshake');
+      t.label.includes('Tiny432 · 2 · ')), 'embedded report and webview handshake');
   await wait(400);
   await fs.writeFile(path.join(dir, '..', 'trusted'), 'ok');
 };

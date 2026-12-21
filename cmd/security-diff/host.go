@@ -36,7 +36,7 @@ func hook(args []string) (int, error) {
 	defer cancel()
 	reply, e := bridge.Hook(ctx, os.Stdin, *host, !*headless)
 	if e != nil {
-		reply = map[string]string{"systemMessage": "Security Diff · 检查未完成，可手动运行 security-diff scan。"}
+		reply = map[string]string{"systemMessage": "Tiny432 · 检查未完成，可手动运行 security-diff scan。"}
 	}
 	// Always fail open; do not block the agent or cause an extra turn.
 	if e = json.NewEncoder(os.Stdout).Encode(reply); e != nil {
@@ -159,7 +159,7 @@ func doctor(args []string) (int, error) {
 		return 2, e
 	}
 	bridge.ConfigureTools()
-	fmt.Println("Security Diff · 内置离线检测可用")
+	fmt.Println("Tiny432 · 内置离线检测可用")
 	fmt.Println("私有数据目录", home)
 	for _, key := range []string{"SEMGREP", "TRIVY", "TRIVY_CACHE", "OPENSCA", "OPENSCA_DB"} {
 		p := os.Getenv("SECURITY_DIFF_" + key)

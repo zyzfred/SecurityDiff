@@ -53,7 +53,19 @@ def include(files, relative):
 
 
 public = {}
-for f in (".gitignore", "go.mod", "Makefile", "LICENSE", "README.md"):
+shared_docs = (
+    "LICENSE",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "docs/assets/mark.svg",
+    "docs/assets/mark.png",
+    "docs/assets/preview.png",
+    "docs/assets/tiny432.svg",
+)
+for f in (".gitignore", "go.mod", "Makefile", *shared_docs):
     include(public, f)
 suffixes = {
     ".go",
@@ -89,8 +101,7 @@ standalone = {
     "dist/security-diff-mac": (mac, 0o755),
 }
 for f in (
-    "LICENSE",
-    "README.md",
+    *shared_docs,
     "prototype/security-diff.html",
     "scripts/install.py",
     "scripts/check-codex.py",
@@ -131,6 +142,7 @@ codex = {
     ".agents/plugins/marketplace.json": public["integrations/codex/marketplace.json"],
     prefix + ".codex-plugin/plugin.json": public["integrations/codex/plugin.json"],
     prefix + "LICENSE": (license_text, 0o644),
+    prefix + "assets/mark.png": public["docs/assets/mark.png"],
 }
 # Use the embedded scanner for the hook too. No additional CLI copy,
 # repository search, or global installation is required.
@@ -177,8 +189,13 @@ for file in (
             "Rebuild editor archives before release"
         )
     artifacts.append(file)
+# Every name listed in SHA256SUMS is a public release asset. Raw helper
+# binaries stay in the install archives. Publish the exact tested demo too.
+demo = DIST / "security-diff.html"
+demo.write_bytes(public["prototype/security-diff.html"][0])
+artifacts.append(demo)
 with (DIST / "SHA256SUMS").open("w", encoding="utf-8") as sums:
-    for file in sorted(artifacts + [binary, DIST / "security-diff-mac"]):
+    for file in sorted(artifacts):
         print(
             hashlib.sha256(file.read_bytes()).hexdigest(),
             file.name,

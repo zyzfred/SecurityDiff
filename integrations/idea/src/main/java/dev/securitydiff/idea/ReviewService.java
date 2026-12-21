@@ -73,7 +73,7 @@ public final class ReviewService implements Disposable {
         root = Path.of(Objects.requireNonNull(project.getBasePath()));
         var loader = (PluginAwareClassLoader) ReviewService.class.getClassLoader();
         bridge = new Bridge(loader.getPluginDescriptor().getPluginPath());
-        worker = AppExecutorUtil.createBoundedScheduledExecutorService("Security Diff scans", 1);
+        worker = AppExecutorUtil.createBoundedScheduledExecutorService("Tiny432 scans", 1);
     }
 
     private void later(Runnable task) {
@@ -177,8 +177,8 @@ public final class ReviewService implements Disposable {
                 later(() -> {
                     if (revision != version) return;
                     indicator("安全检查失败");
-                    String msg = "Security Diff 检查失败，请确认插件与平台匹配，项目和缓存目录可访问。";
-                    if (openWhenReady) new Notification("Security Diff", "检查未完成", msg, NotificationType.WARNING).notify(project);
+                    String msg = "Tiny432 检查失败，请确认插件与平台匹配，项目和缓存目录可访问。";
+                    if (openWhenReady) new Notification("Tiny432", "检查未完成", msg, NotificationType.WARNING).notify(project);
                     else status(msg);
                     openWhenReady = deepScan = false;
                 });
@@ -245,7 +245,7 @@ public final class ReviewService implements Disposable {
             }
         }
         JBPopupFactory.getInstance().createPopupChooserBuilder(items.stream().map(Target::new).toList())
-                .setTitle("Security Diff · 定位变化").setVisibleRowCount(8)
+                .setTitle("Tiny432 · 定位变化").setVisibleRowCount(8)
                 .setItemChosenCallback(item -> later(() -> reveal(item.finding(), version)))
                 .createPopup().showCenteredInCurrentWindow(project);
     }
@@ -255,7 +255,7 @@ public final class ReviewService implements Disposable {
         var file = VirtualFileManager.getInstance().findFileByNioPath(root.resolve(item.path()));
         if (file == null || !file.isValid() || !file.isInLocalFileSystem() ||
                 !file.getPath().equals(file.getCanonicalPath())) {
-            status("Security Diff · 文件已变化，请重新检查。"); return;
+            status("Tiny432 · 文件已变化，请重新检查。"); return;
         }
         var factory = EditorFactory.getInstance();
         for (Editor editor : factory.getAllEditors()) {
@@ -274,7 +274,7 @@ public final class ReviewService implements Disposable {
         if (closed || latest == null || version != revision || !Actions.trusted(project) || editor.isDisposed()) return;
         var doc = editor.getDocument();
         if (FileDocumentManager.getInstance().isDocumentUnsaved(doc) || item.line() > doc.getLineCount()) {
-            status("Security Diff · 请先保存并复查。"); return;
+            status("Tiny432 · 请先保存并复查。"); return;
         }
         editor.getCaretModel().moveToOffset(doc.getLineStartOffset(item.line() - 1));
         editor.getScrollingModel().scrollToCaret(ScrollType.MAKE_VISIBLE);
@@ -311,8 +311,8 @@ public final class ReviewService implements Disposable {
 
     private void copy(List<Bridge.Finding> rows, int version, String choice) {
         if (closed || copying || !Actions.trusted(project) || revision != version) return;
-        if (rows.isEmpty() || latest == null) { status("Security Diff · 请先检查变更或确认分享范围。"); return; }
-        if (hasUnsaved()) { status("Security Diff · 请先保存并复查。"); return; }
+        if (rows.isEmpty() || latest == null) { status("Tiny432 · 请先检查变更或确认分享范围。"); return; }
+        if (hasUnsaved()) { status("Tiny432 · 请先保存并复查。"); return; }
         var snapshot = latest;
         copying = true;
         worker.execute(() -> {
@@ -322,15 +322,15 @@ public final class ReviewService implements Disposable {
                 later(() -> {
                     copying = false;
                     if (snapshot != latest || version != revision || hasUnsaved()) {
-                        status("Security Diff · 文件已变化，未复制。"); return;
+                        status("Tiny432 · 文件已变化，未复制。"); return;
                     }
                     CopyPasteManager.getInstance().setContents(new StringSelection(text));
-                    status("Security Diff · 已复制草稿，尚未发送。");
+                    status("Tiny432 · 已复制草稿，尚未发送。");
                 });
             } catch (Exception e) {
                 later(() -> {
                     copying = false;
-                    status("Security Diff · 未复制，请重新检查文件或分批选择。");
+                    status("Tiny432 · 未复制，请重新检查文件或分批选择。");
                 });
             }
         });
@@ -347,7 +347,7 @@ public final class ReviewService implements Disposable {
             return "high".equals(item.severity()) ? AllIcons.General.InspectionsError : AllIcons.General.InspectionsWarning;
         }
         @Override public String getTooltipText() {
-            return "Security Diff · " + item.effect() + " · 选择处理方式";
+            return "Tiny432 · " + item.effect() + " · 选择处理方式";
         }
         @Override public AnAction getClickAction() {
             return DumbAwareAction.create("选择处理方式", event -> decide(editor, item, version));

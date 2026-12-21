@@ -55,7 +55,7 @@ class ReviewPanel {
       // report contents leave the host before the user switches.
       if (!this.waiting) {
         this.waiting = true;
-        this.panel.title = 'Security Diff · 新结果 · ' + this.ws.folder.name;
+        this.panel.title = 'Tiny432 · 新结果 · ' + this.ws.folder.name;
         await this.panel.webview.postMessage({changed: true});
       }
       return;
@@ -70,7 +70,7 @@ class ReviewPanel {
     if (!this.panel) {
       if (!reveal) return;
       this.panel = this.host.window.createWebviewPanel('securityDiff.review',
-        'Security Diff · ' + this.ws.folder.name, this.host.ViewColumn.Beside,
+        'Tiny432 · ' + this.ws.folder.name, this.host.ViewColumn.Beside,
         {enableScripts: true, enableCommandUris: false, enableForms: false, localResourceRoots: [],
           retainContextWhenHidden: true});
       this.panel.onDidDispose(() => {
@@ -92,7 +92,7 @@ class ReviewPanel {
     const fail = reason => respond({ok: false, message: reason});
     const {action, reportId} = message;
     if (action === 'capabilities' && this.data.r.id === reportId) {
-      panel.title = 'Security Diff · ' + this.data.r.findings.length + ' · ' + this.ws.folder.name;
+      panel.title = 'Tiny432 · ' + this.data.r.findings.length + ' · ' + this.ws.folder.name;
       return respond({codex: false});
     }
     if (!panel.active) return fail('请先返回当前报告。');

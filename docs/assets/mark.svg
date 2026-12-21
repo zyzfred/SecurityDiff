@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 32" width="120" height="128" role="img" aria-label="代码变更盾牌">
+  <path d="M15 1 28 6v10c0 6-5 11-13 15C7 27 2 22 2 16V6Z" fill="#116854"/>
+  <path d="M8 11h7m1 9h6m-3-3v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+</svg>

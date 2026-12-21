@@ -29,12 +29,14 @@ make mac
 integrations/macos/test.sh
 SECURITY_DIFF_WEBKIT_TEST=1 SECURITY_DIFF_APP_TEST=1 integrations/macos/test.sh
 node scripts/test-ui.cjs
+node scripts/preview.cjs --check
 SD_STRICT_FOLD=1 node scripts/test-perception.cjs
 python3 integrations/vscode/scripts/package.py
 python3 integrations/idea/scripts/package.py --sdk /trusted/idea-sdk --smoke
 claude plugin validate integrations/claude
 python3 scripts/test-codex-queue.py
 python3 scripts/release.py
+python3 scripts/test-docs.py --release
 (cd dist && shasum -a 256 -c SHA256SUMS)
 ```
 
@@ -42,7 +44,7 @@ python3 scripts/release.py
 
 ### 发行边界
 
-默认产物在 `dist/`。源码包只从模块下的明确目录和文件生成。Mac 预编译发行包包含 CLI、原生窗口、菜单栏应用与安装脚本。Codex 本地目录包直接使用应用内的同一引擎。Codex 本地目录包与用户级直接安装器二选一。两个编辑器包都内置匹配平台的基础引擎。打包程序核对编辑器内置引擎与当前构建是否字节一致。已安装的工具、数据库、宿主配置和报告不放进公开包。
+默认产物在 `dist/`。`node scripts/preview.cjs` 只对合成相册运行，重建 README 的界面截图。带上 `--check` 时只核对图片字节。截图受字体和浏览器版本影响，请在相同环境核对，出现差异先查看原因。`python3 scripts/test-docs.py` 检查文档链接、示例和权限复查，使用 `--release` 时还会核对发布附件和各个插件的标识。`scripts/release.py` 会逐字节复制 `prototype/security-diff.html` 作为 `dist/security-diff.html`，并生成只针对实际分发文件的 `SHA256SUMS`。源码包只从模块下的明确目录和文件生成。Mac 预编译发行包包含 CLI、原生窗口、菜单栏应用与安装脚本。Codex 本地目录包直接使用应用内的同一引擎。Codex 本地目录包与用户级直接安装器二选一。两个编辑器包都内置匹配平台的基础引擎。打包程序核对编辑器内置引擎与当前构建是否字节一致。已安装的工具、数据库、宿主配置和报告不放进公开包。
 
 `scripts/release.py` 当前只生成 Apple 芯片 macOS 的一套本地制品。macOS 本机构建签名不代表 Apple Developer ID 公证或任何官方背书。没有执行发布或商店上架。其他平台可独立交叉构建 Go CLI；安装脚本、IDE 和原生窗口的系统要求不同。
 

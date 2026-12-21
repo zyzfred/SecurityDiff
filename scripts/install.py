@@ -153,7 +153,7 @@ def install_catalog(home, db):
         info.get("format") != "security-diff/opensca-ghsa-exact-v1"
         or info.get("license") != "CC-BY-4.0"
     ):
-        raise ValueError("Not an attributed Security Diff OSV build")
+        raise ValueError("Expected an attributed OSV catalog for Tiny432")
     data = checked(db).read_bytes()
     if info.get("sha256") != hashlib.sha256(data).hexdigest():
         raise ValueError("OpenSCA catalog metadata mismatch")

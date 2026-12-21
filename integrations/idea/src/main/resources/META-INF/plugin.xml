@@ -1,21 +1,21 @@
 <idea-plugin>
   <id>dev.securitydiff.local</id>
-  <name>Security Diff</name>
+  <name>Tiny432 · 小小</name>
   <version>0.2.0</version>
-  <vendor>Security Diff</vendor>
+  <vendor url="https://github.com/zyzfred/SecurityDiff">Tiny432 contributors</vendor>
   <idea-version since-build="233"/>
   <depends>com.intellij.modules.platform</depends>
   <description><![CDATA[
-    在可信本地项目中离线检查工作区变更。通过状态栏定位问题，点击行内影响或行号旁的标记，确认分享范围并复制草稿。
-    在 Tools → Security Diff 可打开报告、复查、复制草稿或暂停自动检查。
+    代码安全差异检查（Security Diff）。在可信本地项目中离线检查工作区变更。通过状态栏定位问题，点击行内影响或行号旁的标记，确认分享范围并复制草稿。
+    在 Tools → Tiny432 可打开报告、复查、复制草稿或暂停自动检查。
   ]]></description>
   <extensions defaultExtensionNs="com.intellij">
     <postStartupActivity implementation="dev.securitydiff.idea.Actions$Startup"/>
     <statusBarWidgetFactory id="SecurityDiff.Changes" implementation="dev.securitydiff.idea.ChangeStatus"/>
-    <notificationGroup id="Security Diff" displayType="BALLOON"/>
+    <notificationGroup id="Tiny432" displayType="BALLOON"/>
   </extensions>
   <actions>
-    <group id="SecurityDiff.Group" text="Security Diff" popup="true">
+    <group id="SecurityDiff.Group" text="Tiny432" popup="true">
       <add-to-group group-id="ToolsMenu" anchor="last" />
       <action id="SecurityDiff.Locate" class="dev.securitydiff.idea.Actions$Locate" text="定位并处理安全变化" />
       <action id="SecurityDiff.Review" class="dev.securitydiff.idea.Actions$Review" text="复查本地变更并打开报告" />

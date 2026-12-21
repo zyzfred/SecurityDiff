@@ -116,6 +116,18 @@
 
   // Everything from the repository is text. No HTML injection, links to
   // workspace commands, or outbound requests are permitted.
+  if(r.scope==='demo'){
+    document.title='Tiny432 · 小小 | 代码安全差异演示';
+    // Only the public synthetic demo gets an exit to the repository.
+    // Offline reports and host panels never render external links.
+    if(!native && location.origin==='https://zyzfred.github.io' && location.pathname.startsWith('/SecurityDiff/')){
+      const projectLink=make('a','获取插件 ↗','get-plugin');
+      projectLink.href='https://github.com/zyzfred/SecurityDiff#readme';
+      projectLink.rel='noopener noreferrer';projectLink.target='_blank';
+      projectLink.setAttribute('aria-label','在 GitHub 查看 Tiny432 的安装说明（新标签页）');
+      $('mode').after(projectLink);
+    }
+  }
   $('project').textContent=project;
   $('mode').textContent=archived?'历史快照':r.scope==='demo'?'交互示例':live?'本机检查':'离线报告';
   $('scope').textContent=scope[r.scope]+' · '+r.files+' 个文件';
@@ -126,7 +138,7 @@
   const when=r.scope==='demo'?'示例数据':new Date(r.created).toLocaleString('zh-CN',{hour12:false});
   $('stamp').textContent=packages+' 个组件 · '+r.elapsedMs+' ms · '+when;
   $('foot').textContent=archived?'这是历史记录，不能向原会话提交。': r.scope==='demo'?'模拟配置 · 不改文件，不发送任务':when+' · 本地检查';
-  $('version').textContent='Security Diff '+version;
+  $('version').textContent='Tiny432 · v'+version;
   $('rescan').prepend(icon('refresh'));$('copy').prepend(icon('copy'));$('queue').prepend(icon('send'));
   if(archived)document.body.classList.add('archived');
   if(!live&&!archived&&r.scope!=='demo'){
@@ -255,7 +267,7 @@
     const rows=rowsOf(f);if(!rows.length)return;
     const preview=d.choice==='preview',chosen=preview||d.choice==='both';
     const card=make('section',undefined,'access');
-    
+
     const grid=make('table');grid.setAttribute('aria-label','不同版本的访问权限');
     const head=grid.createTHead().insertRow();
     for(const label of [f.impact.actor,'改动前','当前',...(chosen?['拟调整为']:[])]){

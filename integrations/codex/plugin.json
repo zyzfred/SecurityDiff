@@ -1,18 +1,29 @@
 {
-  "name":"security-diff",
-  "version":"0.2.0",
-  "description":"本地检查代码变更、确认分享权限、生成可复核的修复任务。",
-  "license":"Apache-2.0",
-  "author":{"name":"Security Diff contributors"},
-  "skills":"./skills/",
-  "hooks":"./hooks/hooks.json",
-  "interface":{
-    "displayName":"Security Diff",
-    "shortDescription":"检查本轮变更并选择要修复的风险",
-    "longDescription":"本机检查变更，在菜单栏找回结果。确认后才把所选草稿交给生成报告的原会话。",
-    "developerName":"Security Diff contributors",
-    "category":"Developer Tools",
-    "capabilities":["Read","Interactive"],
-    "defaultPrompt":["查看这个项目最近一次 Security Diff。"]
+  "name": "security-diff",
+  "version": "0.2.0",
+  "description": "本地检查代码变更 (Security Diff)、确认分享权限、生成可复核的修复任务。",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Tiny432 contributors"
+  },
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Tiny432 · 小小",
+    "shortDescription": "检查本轮变更并选择要修复的风险",
+    "longDescription": "本机检查变更，在菜单栏找回结果。确认后才把所选草稿交给生成报告的原会话。",
+    "developerName": "Tiny432 contributors",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Interactive"
+    ],
+    "defaultPrompt": [
+      "查看这个项目最近一次 Tiny432 安全检查。"
+    ],
+    "brandColor": "#116854",
+    "brandColorDark": "#8CDDBF",
+    "logo": "./assets/mark.png",
+    "composerIcon": "./assets/mark.png"
   }
 }

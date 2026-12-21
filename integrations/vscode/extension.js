@@ -29,7 +29,7 @@ class Workspace {
     this.refresh = refresh;
     this.review = new ReviewPanel(vscode, this, extensionPath);
     this.results = new Map();
-    this.diagnostics = vscode.languages.createDiagnosticCollection('Security Diff');
+    this.diagnostics = vscode.languages.createDiagnosticCollection('Tiny432');
     this.queue = new runtime.Queue(async (task, signal) => {
       if (!available()) return;
       this.busy = true;
@@ -72,7 +72,7 @@ class Workspace {
     this.failed = !value;
     if (!value) {
       this.refresh();
-      if (task.manual) vscode.window.showWarningMessage('Security Diff 检查失败。请确认平台与安装包匹配，且工作区可读。');
+      if (task.manual) vscode.window.showWarningMessage('Tiny432 检查失败。请确认平台与安装包匹配，且工作区可读。');
       return;
     }
     this.value = value;
@@ -90,7 +90,7 @@ class Workspace {
         const d = new vscode.Diagnostic(new vscode.Range(f.line - 1, 0, f.line - 1, 1024),
           message(f), levels[f.severity]);
         d.code = f.rule;
-        d.source = 'Security Diff';
+        d.source = 'Tiny432';
         return d;
       })]);
     }
@@ -187,7 +187,7 @@ function activate(context) {
     after: {margin:'0 0 0 1.25em'}, rangeBehavior:vscode.DecorationRangeBehavior.ClosedClosed
   });
   const status = vscode.window.createStatusBarItem('securityDiff.changes', vscode.StatusBarAlignment.Left, 45);
-  status.name = 'Security Diff';
+  status.name = 'Tiny432';
   status.command = 'securityDiff.locate';
 
   function contextFor(uri) {
@@ -313,7 +313,7 @@ function activate(context) {
     const count = items.length;
     items.push({label:'',kind:vscode.QuickPickItemKind.Separator});
     for (const ws of targets) items.push({label:'$(open-preview) 查看完整报告', description:ui.clean(ws.folder.name), ws});
-    const selected = await vscode.window.showQuickPick(items, {title:'Security Diff · ' + count + ' 项变化',
+    const selected = await vscode.window.showQuickPick(items, {title:'Tiny432 · ' + count + ' 项变化',
       placeHolder:'选择要定位的问题', matchOnDescription:true, matchOnDetail:true});
     if (selected?.f) return selected.ws.decide(selected.f, selected.snapshot);
     if (selected?.ws && !selected.ws.queue.closed) return selected.ws.open();
@@ -402,7 +402,7 @@ function activate(context) {
         const hits = rows(document).filter(f => f.line - 1 >= range.start.line && f.line - 1 <= range.end.line);
         if (!hits.length) return [];
         const action = (title, command, args) => {
-          const a = new vscode.CodeAction('Security Diff · ' + title, vscode.CodeActionKind.QuickFix);
+          const a = new vscode.CodeAction('Tiny432 · ' + title, vscode.CodeActionKind.QuickFix);
           a.command = { title: a.title, command: 'securityDiff.' + command, arguments: args };
           return a;
         };

@@ -75,7 +75,7 @@ try:
     if not {"userpromptsubmit", "stop", "interrupt"}.issubset(names) or not skill:
         sys.exit(2)
     if any(not on or trust not in ("trusted", "managed") for _, on, trust in visible):
-        print("Manual review required. Open /hooks to review Security Diff.")
+        print("Manual review required. Open /hooks to review Tiny432.")
         sys.exit(3)
 finally:
     if hasattr(signal, "SIGALRM"):

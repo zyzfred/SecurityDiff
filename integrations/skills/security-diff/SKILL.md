@@ -1,6 +1,6 @@
 ---
 name: security-diff
-description: "当用户明确要求 Security Diff、本地安全差异报告、检查上轮安全结果或按已确认的范围复查时使用。"
+description: "当用户明确要求 Tiny432（小小）的安全检查、Security Diff、本地安全差异报告、检查上轮安全结果或按已确认的范围复查时使用。"
 ---
 <!-- security-diff-managed -->
 

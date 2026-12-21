@@ -12,7 +12,7 @@ import java.awt.event.MouseEvent;
 public final class ChangeStatus implements StatusBarWidgetFactory {
     static final String ID = "SecurityDiff.Changes";
     @Override public @NotNull String getId() { return ID; }
-    @Override public @NotNull String getDisplayName() { return "Security Diff"; }
+    @Override public @NotNull String getDisplayName() { return "Tiny432"; }
     @Override public boolean isAvailable(@NotNull Project project) { return Actions.trusted(project); }
     @Override public @NotNull StatusBarWidget createWidget(@NotNull Project project) { return new Widget(project); }
 

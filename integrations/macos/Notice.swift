@@ -95,7 +95,7 @@ final class Notice: NSPanel {
         icon.image = NSImage(systemSymbolName: "exclamationmark.shield.fill", accessibilityDescription: nil)
         icon.contentTintColor = entry?.severity == "high" ? .systemRed : .systemOrange
         icon.symbolConfiguration = .init(pointSize: 17, weight: .medium)
-        let brand = NSTextField(labelWithString: "Security Diff")
+        let brand = NSTextField(labelWithString: "Tiny432 · 小小")
         brand.font = .systemFont(ofSize: 13, weight: .semibold)
         let summary = launch.count == 0 ? "部分覆盖" : "\(launch.count) 项待确认" + (launch.partial ? " · 部分覆盖" : "")
         let count = DetailLabel(labelWithString: summary)
