@@ -1,6 +1,6 @@
 # <img src="docs/assets/mark.svg" width="32" alt=""> Tiny432 · 小小
 
-[在线演示](https://zyzfred.github.io/SecurityDiff/) · [离线演示](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/security-diff.html) · [下载 v0.2.0](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.2.0) · [English](README.en.md)
+[在线演示](https://zyzfred.github.io/SecurityDiff/) · [离线演示](https://github.com/zyzfred/SecurityDiff/releases/download/v0.3.0/security-diff.html) · [下载 v0.3.0](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.3.0) · [English](README.en.md)
 
 Tiny432 在本机检查代码变更。编程助手完成一轮任务，或编辑器保存文件后，Tiny432 会标出需要复核的行，说明可能影响谁。你选择要保留的行为，再把修复草稿交给助手。
 
@@ -18,14 +18,14 @@ Tiny432 在本机检查代码变更。编程助手完成一轮任务，或编辑
 
 ## 安装
 
-[v0.2.0 预览版](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.2.0)的预编译包适用于 Apple 芯片 Mac。桌面应用要求 macOS 13 或更高版本，使用本地签名，未做 Apple 公证。其他平台可以从源码构建 CLI。
+[v0.3.0 预览版](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.3.0)的预编译包适用于 Apple 芯片 Mac。桌面应用要求 macOS 13 或更高版本，使用本地签名，未做 Apple 公证。其他平台可以从源码构建 CLI。
 
 | 环境 | 安装方式 | 查看结果 |
 | --- | --- | --- |
-| Codex | [Mac 安装包](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/security-diff-darwin-arm64.zip) · [安装说明](docs/install.md) | 点菜单栏盾牌打开独立侧窗，核对全文后可提交给原会话 |
+| Codex | [Mac 安装包](https://github.com/zyzfred/SecurityDiff/releases/download/v0.3.0/security-diff-darwin-arm64.zip) · [安装说明](docs/install.md) | 点菜单栏盾牌打开独立侧窗，核对全文后可提交给原会话 |
 | Claude Code | 在同一 Mac 安装包内运行 `python3 scripts/install.py --claude` | 轮次结束后查看报告，复制草稿 |
-| VS Code / Cursor | [VSIX](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/security-diff-vscode-darwin-arm64.vsix) · [编辑器设置](docs/editors.md) | 在 Git 差异的工作树一侧点击行内提示 |
-| IntelliJ IDEA | [插件 ZIP](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/security-diff-idea-darwin-arm64.zip) · [从磁盘安装](docs/editors.md) | 点击行旁标记、状态栏或 Tools 菜单 |
+| VS Code / Cursor | [VSIX](https://github.com/zyzfred/SecurityDiff/releases/download/v0.3.0/security-diff-vscode-darwin-arm64.vsix) · [编辑器设置](docs/editors.md) | 在 Git 差异的工作树一侧点击行内提示 |
+| IntelliJ IDEA | [插件 ZIP](https://github.com/zyzfred/SecurityDiff/releases/download/v0.3.0/security-diff-idea-darwin-arm64.zip) · [从磁盘安装](docs/editors.md) | 点击行旁标记、状态栏或 Tools 菜单 |
 | 其他工具和 CI | [CLI 与 Node.js 示例](docs/integrate.md) | 读取 JSON，按需导出 SARIF 或 SPDX |
 
 ### 接入 Codex
@@ -39,6 +39,8 @@ python3 scripts/check-codex.py
 ```
 
 在 Codex 的 Hooks 设置或 `/hooks` 中核对 `UserPromptSubmit`、`Stop`、`Interrupt` 绑定的命令，确认信任后新开会话。安全批注显示在 Tiny432 侧窗中，Codex 内置差异页保持原样。[找回报告、排查触发问题或撤销安装](docs/install.md)。
+
+从 v0.3.0 起，切回会话后可以直接问 `$security-diff 上次告警在哪一行？`。侧窗中的「复制位置」会复制项目相对路径和检查时的行号。若只有「检查不完整」提示，展开检查范围查看原因。
 
 ### 从源码运行
 

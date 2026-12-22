@@ -39,16 +39,24 @@ type Entry struct {
 
 const maxRecent = 24
 const historyHost = "history"
+const historySlots = 4
+const coverageSlot = "coverage"
 
 var stateKey = regexp.MustCompile(`^[0-9a-f]{16}$`)
 var reportID = regexp.MustCompile(`^[0-9a-f]{24}$`)
+var shortReportID = regexp.MustCompile(`^[0-9a-f]{8}$`)
+var noticePath = regexp.MustCompile(`^[\p{L}\p{Nd}._/@·-]+$`)
 var requestKey = regexp.MustCompile(`^[0-9a-f]{32}\.sdreview$`)
 
 func entry(s Store, r core.Report, toast bool) Entry {
 	e := Entry{Root: s.Root, Report: s.Path(), ID: r.ID, Count: len(r.Findings), Partial: r.Partial, Toast: toast, Created: r.Created, Archived: s.Host == historyHost, Codex: s.Host == "codex" && threadID.MatchString(s.Session) && codexPath() != ""}
 	e.Effect = "本轮未命中检查规则"
 	if r.Partial {
-		e.Effect = "部分内容未能完成检查"
+		e.Effect = "检查不完整，已检查部分未命中风险"
+		if len(r.Gaps) > 0 {
+			e.Path = r.Gaps[0].Path
+			e.Effect = "未完整检查 · " + r.Gaps[0].Reason
+		}
 	}
 	if len(r.Findings) != 0 {
 		f := r.Findings[0]
@@ -91,8 +99,15 @@ func cached(home, key string) (Store, Saved, error) {
 	if _, err := time.Parse(time.RFC3339, v.Report.Created); err != nil {
 		return Store{}, v, invalid
 	}
-	if len(v.Report.Findings) > 0 && !core.LocalPath(v.Report.Findings[0].Path) {
-		return Store{}, v, invalid
+	for _, f := range v.Report.Findings {
+		if !core.LocalPath(f.Path) {
+			return Store{}, v, invalid
+		}
+	}
+	for _, gap := range v.Report.Gaps {
+		if gap.Path != "" && !core.LocalPath(gap.Path) {
+			return Store{}, v, invalid
+		}
 	}
 	return s, v, nil
 }
@@ -172,12 +187,30 @@ func Inbox(path string, upgrade bool) ([]Entry, error) {
 		}
 		return list, nil
 	}
-	names, err := os.ReadDir(base)
-	if os.IsNotExist(err) {
-		return list, nil
-	}
+	keys, err := recentKeys(base, nil)
 	if err != nil {
 		return list, err
+	}
+	for _, key := range keys {
+		if len(list) >= maxRecent {
+			break
+		}
+		item, e := showEntry(home, key, upgrade)
+		if e == nil {
+			list = append(list, item)
+		}
+	}
+	slices.SortStableFunc(list, newest)
+	return list, nil
+}
+
+func recentKeys(base string, preferred map[string]bool) ([]string, error) {
+	names, err := os.ReadDir(base)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
 	}
 	type record struct {
 		key  string
@@ -193,47 +226,136 @@ func Inbox(path string, upgrade bool) ([]Entry, error) {
 			recs = append(recs, record{d.Name(), st.ModTime()})
 		}
 	}
-	slices.SortStableFunc(recs, func(a, b record) int { return b.when.Compare(a.when) })
-	for _, rec := range recs {
+	slices.SortStableFunc(recs, func(a, b record) int {
+		if preferred[a.key] != preferred[b.key] {
+			return priority(preferred[a.key])
+		}
+		return b.when.Compare(a.when)
+	})
+	keys := make([]string, len(recs))
+	for i, rec := range recs {
+		keys[i] = rec.key
+	}
+	return keys, nil
+}
+
+func priority(first bool) int {
+	if first {
+		return -1
+	}
+	return 1
+}
+
+func newest(a, b Entry) int {
+	x, _ := time.Parse(time.RFC3339, a.Created)
+	y, _ := time.Parse(time.RFC3339, b.Created)
+	if x.Equal(y) && a.Archived != b.Archived {
+		return priority(!a.Archived)
+	}
+	return y.Compare(x)
+}
+
+// Locations never follows the mutable last-report pointer. Filter before
+// applying the menu limit so other projects and clean turns cannot hide a hit.
+type Locations struct {
+	Entry
+	Current bool
+	Lines   []string
+}
+
+// A thread hint only ranks the read-only list. Neither the thread ID nor a
+// reversible mapping is written to an archive, a receipt or the HTML report.
+func currentKeys(root string) map[string]bool {
+	keys := map[string]bool{}
+	thread := os.Getenv("CODEX_THREAD_ID")
+	if !threadID.MatchString(thread) {
+		return keys
+	}
+	keys[Key(root, "codex", thread)] = true
+	for i := range historySlots {
+		keys[Key(root, historyHost, core.Hash("codex", thread, fmt.Sprint(i)))] = true
+	}
+	keys[Key(root, historyHost, core.Hash("codex", thread, coverageSlot))] = true
+	return keys
+}
+
+func Where(root, id string) ([]Locations, error) {
+	if id != "" && !shortReportID.MatchString(id) && !reportID.MatchString(id) {
+		return nil, errors.New("请指定 8 位或 24 位报告编号")
+	}
+	project, err := Open(root, "", "")
+	if err != nil {
+		return nil, err
+	}
+	current := currentKeys(project.Root)
+	keys, err := recentKeys(filepath.Join(project.Home, "projects"), current)
+	if err != nil {
+		return nil, err
+	}
+	var list []Locations
+	for _, key := range keys {
+		s, v, e := cached(project.Home, key)
+		r := v.Report
+		if e != nil || s.Root != project.Root || !strings.HasPrefix(r.ID, id) || len(r.Findings) == 0 && !r.Partial {
+			continue
+		}
+		review.Enrich(&r)
+		record := Locations{Entry: entry(s, r, false), Current: current[key]}
+		for _, f := range r.Findings {
+			summary := f.Impact.Effect
+			if f.Tool == "security-diff" {
+				summary = f.Rule + " · " + summary
+			}
+			record.Lines = append(record.Lines, fmt.Sprintf("%s:%d  %s", f.Path, f.Line, summary))
+		}
+		for _, gap := range r.Gaps {
+			record.Lines = append(record.Lines, gapLabel(gap))
+		}
+		if r.Skipped > 0 && len(r.Gaps) == 0 {
+			record.Lines = append(record.Lines, fmt.Sprintf("未完整检查 %d 项，旧记录没有保存具体路径。", r.Skipped))
+		}
+		list = append(list, record)
 		if len(list) >= maxRecent {
 			break
 		}
-		item, e := showEntry(home, rec.key, upgrade)
-		if e == nil {
-			list = append(list, item)
-		}
 	}
-	slices.SortStableFunc(list, func(a, b Entry) int {
-		x, _ := time.Parse(time.RFC3339, a.Created)
-		y, _ := time.Parse(time.RFC3339, b.Created)
-		if x.Equal(y) && a.Archived != b.Archived {
-			if a.Archived {
-				return 1
-			}
-			return -1
+	slices.SortStableFunc(list, func(a, b Locations) int {
+		if a.Current != b.Current {
+			return priority(a.Current)
 		}
-		return y.Compare(x)
+		return newest(a.Entry, b.Entry)
 	})
 	return list, nil
 }
 
+func gapLabel(g core.Gap) string {
+	if g.Path == "" {
+		return "未完整检查 · " + g.Reason
+	}
+	return "未完整检查 · " + g.Path + " · " + g.Reason
+}
+
 // Keep a small per-session ring of read-only findings for later review. The
 // old baseline, tool settings, receipts, credentials and thread are not copied.
-// No history is created on a user's explicit recheck, on clean scans or in CI.
+// A separate slot retains the last coverage warning without evicting findings.
 func (s Store) archiveBefore(next core.Report) error {
 	if s.Host != "codex" && s.Host != "claude" {
 		return nil
 	}
 	old, e := s.Load()
-	if e != nil || old.Report.ID == next.ID || len(old.Report.Findings) == 0 {
+	if e != nil || old.Report.ID == next.ID || len(old.Report.Findings) == 0 && !old.Report.Partial {
 		return nil
 	}
 	slotFile := filepath.Join(s.Dir, "history-slot.json")
 	var slot int
-	if read(slotFile, &slot) != nil || slot < 0 || slot >= 4 {
+	if read(slotFile, &slot) != nil || slot < 0 || slot >= historySlots {
 		slot = 0
 	}
-	dst, e := Open(s.Root, historyHost, core.Hash(s.Host, s.Session, fmt.Sprint(slot)))
+	label := fmt.Sprint(slot)
+	if len(old.Report.Findings) == 0 {
+		label = coverageSlot
+	}
+	dst, e := Open(s.Root, historyHost, core.Hash(s.Host, s.Session, label))
 	if e != nil {
 		return e
 	}
@@ -253,7 +375,10 @@ func (s Store) archiveBefore(next core.Report) error {
 	}); e != nil {
 		return e
 	}
-	return save(slotFile, (slot+1)%4)
+	if label == coverageSlot {
+		return nil
+	}
+	return save(slotFile, (slot+1)%historySlots)
 }
 
 func ticket(home string, item Entry) (string, error) {
@@ -288,15 +413,29 @@ func ticket(home string, item Entry) (string, error) {
 func noticeFor(s Store, r core.Report) string {
 	x := entry(s, r, true)
 	text := fmt.Sprintf("Tiny432 · %d 个变更文件 · %d 项待确认", r.Files, x.Count)
-	if x.Count > 0 {
+	if r.Partial && x.Count == 0 {
+		text = "Tiny432 · 0 项命中"
+	}
+	if x.Count > 0 || r.Partial {
 		text += " · " + x.Effect
-		name := filepath.Base(x.Path)
-		if core.PromptPath(name) == name && !strings.ContainsAny(name, "[]()") {
-			text += fmt.Sprintf("（%s 第 %d 行）", name, x.Line)
+		// Keep prose and markup out of the host message. A filename with
+		// spaces or brackets is still available through its report number.
+		if len(x.Path) <= 220 && core.LocalPath(x.Path) && noticePath.MatchString(x.Path) {
+			text += " · " + x.Path
+			if x.Line > 0 {
+				text += fmt.Sprintf(":%d", x.Line)
+			}
 		}
 	}
-	if r.Partial {
-		text += " · 部分覆盖"
+	if r.Partial && x.Count > 0 {
+		text += " · 检查不完整"
+	}
+	if reportID.MatchString(r.ID) && (r.Partial || x.Count > 0) {
+		if s.Host == "codex" {
+			text += " · 回查 $security-diff 定位 " + r.ID[:8]
+		} else {
+			text += " · 报告 #" + r.ID[:8]
+		}
 	}
 	return text + " · " + s.Path()
 }

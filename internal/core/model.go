@@ -1,7 +1,7 @@
 // Package core holds the portable, sanitized report contract for Tiny432.
 package core
 
-const Version = "0.2.0"
+const Version = "0.3.0"
 
 type Report struct {
 	Version    int       `json:"version"`
@@ -12,6 +12,7 @@ type Report struct {
 	ReportPath string    `json:"reportPath,omitempty"`
 	Files      int       `json:"files"`
 	Skipped    int       `json:"skipped"`
+	Gaps       Gaps      `json:"gaps,omitempty"`
 	Findings   []Finding `json:"findings"`
 	Packages   []Package `json:"packages"`
 	Statuses   []Status  `json:"statuses"`
@@ -19,6 +20,38 @@ type Report struct {
 	Resolved   []Summary `json:"resolved,omitempty"`
 	ElapsedMS  int64     `json:"elapsedMs"`
 }
+
+// Gaps are bounded, file-level explanations of incomplete coverage, never
+// findings. Reasons are fixed labels, not operating system errors or source.
+type Gap struct {
+	Path   string `json:"path,omitempty"`
+	Reason string `json:"reason"`
+}
+
+type Gaps []Gap
+
+func (g *Gaps) Add(path, reason string) {
+	if len(*g) >= 20 {
+		return
+	}
+	if !LocalPath(path) {
+		path = ""
+	}
+	item := Gap{path, reason}
+	for _, prev := range *g {
+		if prev == item {
+			return
+		}
+	}
+	*g = append(*g, item)
+}
+
+func (g *Gaps) Merge(other Gaps) {
+	for _, item := range other {
+		g.Add(item.Path, item.Reason)
+	}
+}
+
 type Summary struct {
 	ID    string `json:"id"`
 	Path  string `json:"path"`

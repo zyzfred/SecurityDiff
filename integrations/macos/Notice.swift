@@ -95,9 +95,11 @@ final class Notice: NSPanel {
         icon.image = NSImage(systemSymbolName: "exclamationmark.shield.fill", accessibilityDescription: nil)
         icon.contentTintColor = entry?.severity == "high" ? .systemRed : .systemOrange
         icon.symbolConfiguration = .init(pointSize: 17, weight: .medium)
-        let brand = NSTextField(labelWithString: "Tiny432 · 小小")
+        let brand = NSTextField(labelWithString: "Tiny432 · " + (entry?.project ?? "小小"))
+        brand.lineBreakMode = .byTruncatingMiddle
+        brand.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         brand.font = .systemFont(ofSize: 13, weight: .semibold)
-        let summary = launch.count == 0 ? "部分覆盖" : "\(launch.count) 项待确认" + (launch.partial ? " · 部分覆盖" : "")
+        let summary = launch.count == 0 ? "0 项命中 · 检查不完整" : "\(launch.count) 项待确认" + (launch.partial ? " · 部分覆盖" : "")
         let count = DetailLabel(labelWithString: summary)
         count.textColor = DetailLabel.ink
         count.font = .systemFont(ofSize: 12, weight: .medium)
@@ -119,16 +121,17 @@ final class Notice: NSPanel {
         headline.lineBreakMode = .byTruncatingTail
         headline.usesSingleLineMode = false
         let file = DetailLabel(labelWithString: entry?.location ?? "本地报告")
+        file.toolTip = entry?.location
         file.lineBreakMode = .byTruncatingMiddle
         file.font = .monospacedSystemFont(ofSize: 12, weight: .medium)
         file.textColor = DetailLabel.ink
         file.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-        let hint = DetailLabel(labelWithString: recoverable ? "可从菜单栏盾牌找回" : "仅此电脑")
+        let hint = DetailLabel(labelWithString: (recoverable ? "菜单栏盾牌 " : "本机报告 ") + (entry?.reference ?? ""))
         hint.font = .systemFont(ofSize: 12)
         hint.textColor = DetailLabel.ink
         let later = NoticeButton(title: "稍后", target: self, action: #selector(snooze))
-        let open = ReviewButton(title: "查看差异", target: self, action: #selector(showDiff))
+        let open = ReviewButton(title: launch.count == 0 ? "查看范围" : "查看差异", target: self, action: #selector(showDiff))
         open.isBordered = false
         later.bezelStyle = .rounded
         later.controlSize = .large

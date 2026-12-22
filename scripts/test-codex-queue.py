@@ -67,7 +67,7 @@ class Host:
         self.send(
             "initialize",
             {
-                "clientInfo": {"name": "sd_offline_test", "version": "0.2.0"},
+                "clientInfo": {"name": "sd_offline_test", "version": "0.3.0"},
                 "capabilities": {"experimentalApi": True},
             },
             1,

@@ -21,7 +21,6 @@ dist = root / "dist"
 binary = dist / "security-diff"
 demo = root / "prototype/security-diff.html"
 version = subprocess.check_output([binary, "version"], text=True).strip()
-release = f"https://github.com/zyzfred/SecurityDiff/releases/download/v{version}/"
 assets = set()
 
 
@@ -39,11 +38,19 @@ def check_documents():
                 assert level <= previous + 1, (doc, heading)
                 assert not re.match(r"^\d+[.)]\s+\[[^]]+\](?:\s|$)", heading), (doc, heading)
                 previous = level
-        for url in re.findall(r'\]\(([^)\s]+)\)|<img[^>]+src="([^"]+)"', text):
-            url = next(filter(bool, url))
+        tag = version
+        for link in re.finditer(r'^## \[v([0-9]+\.[0-9]+\.[0-9]+)\]|\]\(([^)\s]+)\)|<img[^>]+src="([^"]+)"', text, re.M):
+            if link[1]:
+                if doc == root / "CHANGELOG.md":
+                    tag = link[1]
+                continue
+            url = link[2] or link[3]
             if "/releases/download/" in url and "zyzfred/SecurityDiff" in url:
-                assert url.startswith(release), (doc, url)
-                assets.add(url.removeprefix(release))
+                # Historical entries keep links to the assets published with that tag.
+                expected = f"https://github.com/zyzfred/SecurityDiff/releases/download/v{tag}/"
+                assert url.startswith(expected), (doc, url)
+                if tag == version:
+                    assets.add(url.removeprefix(expected))
             parts = urlsplit(url)
             if parts.scheme or not parts.path:
                 continue

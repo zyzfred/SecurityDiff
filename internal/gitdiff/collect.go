@@ -22,6 +22,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"securitydiff/internal/core"
 )
 
 const (
@@ -47,6 +49,12 @@ type Snapshot struct {
 	Root, Head, Scope string
 	Files             []File
 	Skipped           int
+	Gaps              core.Gaps
+}
+
+func (s *Snapshot) skip(path, reason string) {
+	s.Skipped++
+	s.Gaps.Add(path, reason)
 }
 
 var validRef = regexp.MustCompile(`^[A-Za-z0-9_][A-Za-z0-9._/^~\-]{0,200}$`)
@@ -192,7 +200,7 @@ func (r *reader) blob(id string) ([]byte, error) {
 	if e != nil || n < 0 || n > MaxFile {
 		_ = r.c.Process.Kill()
 		r.close()
-		return nil, errors.New("object too large")
+		return nil, errSize
 	}
 	data := make([]byte, n+1)
 	if _, e := io.ReadFull(r.rd, data); e != nil {
@@ -200,6 +208,21 @@ func (r *reader) blob(id string) ([]byte, error) {
 	}
 	return data[:n], nil
 }
+
+var errSize = errors.New("file too large")
+var errEncoding = errors.New("binary or invalid UTF-8")
+
+func readReason(err error) string {
+	switch err {
+	case errSize:
+		return "文件超过 2 MiB"
+	case nil, errEncoding:
+		return "二进制内容或非 UTF-8 文本"
+	default:
+		return "无法安全读取文件"
+	}
+}
+
 func clean(data []byte) bool { return bytes.IndexByte(data, 0) < 0 && utf8.Valid(data) }
 func current(fs *os.Root, p string) ([]byte, error) {
 	// os.Root prevents escapes, but aliases into ignored directories inside
@@ -218,8 +241,11 @@ func current(fs *os.Root, p string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !st.Mode().IsRegular() || st.Size() > MaxFile {
+	if !st.Mode().IsRegular() {
 		return nil, errors.New("not a regular source file")
+	}
+	if st.Size() > MaxFile {
+		return nil, errSize
 	}
 	f, e := fs.Open(p)
 	if e != nil {
@@ -230,8 +256,14 @@ func current(fs *os.Root, p string) ([]byte, error) {
 		return nil, errors.New("file changed")
 	}
 	b, e := io.ReadAll(io.LimitReader(f, MaxFile+1))
-	if e != nil || len(b) > MaxFile || !clean(b) {
-		return nil, errors.New("unreadable")
+	if e != nil {
+		return nil, e
+	}
+	if len(b) > MaxFile {
+		return nil, errSize
+	}
+	if !clean(b) {
+		return nil, errEncoding
 	}
 	return b, nil
 }
@@ -273,7 +305,8 @@ func Collect(ctx context.Context, opts Options) (Snapshot, error) {
 				return ctx.Err()
 			}
 			if e != nil {
-				s.Skipped++
+				p, _ := filepath.Rel(root, path)
+				s.skip(filepath.ToSlash(p), "无法遍历此路径")
 				return nil
 			}
 			if path == root {
@@ -281,7 +314,7 @@ func Collect(ctx context.Context, opts Options) (Snapshot, error) {
 			}
 			visited++
 			if visited > MaxFiles*4 || len(paths) > MaxFiles {
-				s.Skipped++
+				s.skip("", "达到项目遍历上限")
 				return filepath.SkipAll
 			}
 			if d.IsDir() {
@@ -326,6 +359,7 @@ func Collect(ctx context.Context, opts Options) (Snapshot, error) {
 		}
 		if used >= MaxBytes || len(s.Files) >= MaxFiles {
 			s.Skipped += len(names) - i
+			s.Gaps.Add(p, "从此文件起超出快照容量或文件数上限")
 			break
 		}
 		pair := paths[p]
@@ -348,7 +382,7 @@ func Collect(ctx context.Context, opts Options) (Snapshot, error) {
 			}
 		}
 		if e != nil || !clean(data) {
-			s.Skipped++
+			s.skip(p, readReason(e))
 			continue
 		}
 		if !opts.Staged && !opts.Include[p] {
@@ -361,11 +395,12 @@ func Collect(ctx context.Context, opts Options) (Snapshot, error) {
 		}
 		before, e := r.blob(pair.base)
 		if e != nil || !clean(before) {
-			s.Skipped++
+			s.skip(p, "Git 基线 · "+readReason(e))
 			continue
 		}
 		if used+len(data)+len(before) > MaxBytes {
 			s.Skipped += len(names) - i
+			s.Gaps.Add(p, "从此文件起超出快照容量上限")
 			break
 		}
 		used += len(data) + len(before)

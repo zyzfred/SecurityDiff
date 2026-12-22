@@ -1,5 +1,15 @@
 # 版本记录
 
+## [v0.3.0](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.3.0) · 2026-12-22
+
+切回 Codex 会话后，输入 `$security-diff 上次告警在哪一行？`，可找回检查时的文件位置。也可在原项目目录运行 `security-diff where`，用 `--id` 指定提示卡上的 8 位报告编号。
+
+- 回查按项目查找本机保留的记录，优先展示能识别的当前会话和它的历史快照。查询不会重新扫描或覆盖报告。
+- macOS 提示卡和菜单显示报告编号。侧窗支持长路径换行，点击「复制位置」即可复制项目相对路径和行号。
+- 单独显示「检查不完整」。新报告会列出可安全展示的跳过路径和原因，例如文件超过 2 MiB。没有定位到风险行时不显示行号。旧记录只有计数时无法恢复原路径。
+
+[安装和升级](docs/install.md) · [校验文件](https://github.com/zyzfred/SecurityDiff/releases/download/v0.3.0/SHA256SUMS)
+
 ## [v0.2.0](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.2.0) · 2026-12-21
 
 Tiny432 · 小小首次公开预览。[在线演示](https://zyzfred.github.io/SecurityDiff/)与[离线 HTML](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/security-diff.html)使用同一份相册样例。

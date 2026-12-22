@@ -1,7 +1,7 @@
 <idea-plugin>
   <id>dev.securitydiff.local</id>
   <name>Tiny432 · 小小</name>
-  <version>0.2.0</version>
+  <version>0.3.0</version>
   <vendor url="https://github.com/zyzfred/SecurityDiff">Tiny432 contributors</vendor>
   <idea-version since-build="233"/>
   <depends>com.intellij.modules.platform</depends>

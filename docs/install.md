@@ -1,6 +1,6 @@
 # 安装、升级与卸载
 
-从 [GitHub Releases](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.2.0) 下载与目标平台匹配的文件。v0.2.0 的预编译包面向 Apple 芯片 Mac，桌面应用要求 macOS 13+。程序使用本地签名，未经 Apple 公证。如果系统阻止打开，可以从可信源码构建，无需降低系统安全设置。
+从 [GitHub Releases](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.3.0) 下载与目标平台匹配的文件。v0.3.0 的预编译包面向 Apple 芯片 Mac，桌面应用要求 macOS 13+。程序使用本地签名，未经 Apple 公证。如果系统阻止打开，可以从可信源码构建，无需降低系统安全设置。
 
 ## 选择安装包
 
@@ -11,25 +11,25 @@
 | 从 Codex 本地插件目录安装 | `security-diff-codex-darwin-arm64.zip` |
 | [VS Code / Cursor](editors.md) | `security-diff-vscode-darwin-arm64.vsix` |
 | [IntelliJ IDEA](editors.md) | `security-diff-idea-darwin-arm64.zip` |
-| 从源码构建 | `security-diff-0.2.0-source.zip` |
+| 从源码构建 | `security-diff-0.3.0-source.zip` |
 
 编辑器包自带引擎。Codex 用户级安装与本地插件目录安装选一种即可，重复安装会触发两次检查。GitHub 自动生成的 **Source code** 下载项不含预编译程序。
 
 ## Mac 安装包
 
-将 Mac 安装包与同一版本的 [SHA256SUMS](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/SHA256SUMS) 放在一起。运行校验命令，确认显示 `OK` 后再解压。
+将 Mac 安装包与同一版本的 [SHA256SUMS](https://github.com/zyzfred/SecurityDiff/releases/download/v0.3.0/SHA256SUMS) 放在一起。运行校验命令，确认显示 `OK` 后再解压。
 
 ```sh
 grep '  security-diff-darwin-arm64\.zip$' SHA256SUMS | shasum -a 256 -c -
 ```
 
 ```sh
-unzip security-diff-darwin-arm64.zip -d preview-0.2.0
-cd preview-0.2.0/security-diff
+unzip security-diff-darwin-arm64.zip -d preview-0.3.0
+cd preview-0.3.0/security-diff
 ./dist/security-diff version
 ```
 
-版本号应为 `0.2.0`。只使用 CLI 或运行[相册练习](first-check.md)时，到这里即可。
+版本号应为 `0.3.0`。只使用 CLI 或运行[相册练习](first-check.md)时，到这里即可。
 
 从源码安装时，在源码根目录用 Go 1.25 和 Git 运行 `make build`。如需 Mac 桌面应用，另需 Swift 6 和 macOS SDK，改用 `make mac`。
 
@@ -68,19 +68,26 @@ codex plugin add security-diff@security-diff-local
 
 ## 在 Mac 上找回报告
 
-有待确认的变化或检查不完整时，会出现提示卡。点击「查看差异」打开侧窗。卡片约 30 秒后收起，点「稍后」也能收起。完整检查没有命中时，插件不会弹窗。
+**切回 Codex 会话后**，输入 `$security-diff 上次弹窗在哪个文件哪一行？`。如果记得提示卡上的 8 位报告编号，输入 `$security-diff 定位 a1b2c3d4`，把示例编号换成自己的。回查只读本机记录，保留当时的行号。修改文件后，先核对当前代码。
+
+有待确认的变化时，点击「查看差异」打开侧窗。文件栏显示项目相对路径和行号，点「复制位置」可得到 `gallery/access.json:3` 这样的文本。若有多条告警，通过「查看列表」或前后箭头切换。
+
+若显示「0 项命中 · 检查不完整」，点「查看范围」看未检查的文件和原因。跳过整个文件时没有可定位的风险行。旧版只保存了跳过项的数量。提示卡约 30 秒后收起，点「稍后」也能收起。完整检查没有命中时，插件不会弹窗。
 
 - **菜单栏**　点盾牌按项目和时间选择。菜单最多显示 24 份记录，第 7 份起列在「更多记录」。数字合计非归档报告的发现数，同一项目的不同会话分别计数。
 - **Finder**　用户级安装保留路径 `~/Applications/Security Diff.app`，显示名为 Tiny432 · 小小。安装时加 `--no-menu` 可跳过复制。若从 Codex 本地插件目录安装，应用在插件的 `bin` 下。
-- **终端**　在项目目录运行下列命令。`inbox` 列出最近记录，`open` 打开当前项目最近的报告。
+- **终端**　在原项目目录运行 `where` 查找本项目各会话保留的告警和检查不完整记录。能识别当前 Codex 会话时，其记录优先显示。每次最多列出 24 份，按编号查询时先筛选再计数。若所在目录不同，用 `--root` 指定原项目目录。
 
 ```sh
 sd="$HOME/.security-diff/bin/security-diff"
+"$sd" where
+"$sd" where --id a1b2c3d4
 "$sd" inbox
-"$sd" open
 ```
 
-也可以用 `"$sd" open --report "/absolute/path/latest.html"` 打开 `inbox` 列出的指定记录。归档只供查看。关闭侧窗后菜单栏图标仍在，点「退出 Tiny432」可退出应用。应用不设登录启动项。
+`inbox` 列出最近各项目的记录。`open` 打开项目最近的检查，可能来自另一会话。要打开指定记录，用 `"$sd" open --report "/absolute/path/latest.html"`，替换为刚查到的报告路径。归档只供查看。关闭侧窗后菜单栏图标仍在，点「退出 Tiny432」可退出应用。应用不设登录启动项。
+
+以上定位功能从 v0.3.0 起提供。若旧版的 `"$sd" help` 中没有该命令，先用 `"$sd" inbox` 查询，再按报告路径打开。
 
 ## 常见问题
 

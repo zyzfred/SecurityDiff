@@ -293,6 +293,9 @@ func Brief(r core.Report) string {
 	for _, f := range r.Findings {
 		fmt.Fprintf(&b, "[%s] %q:%d  %s  (%s)\n", f.Severity, f.Path, f.Line, f.Title, f.Rule)
 	}
+	for _, gap := range r.Gaps {
+		fmt.Fprintln(&b, gapLabel(gap))
+	}
 	for _, s := range r.Statuses {
 		if s.State != "ok" {
 			fmt.Fprintf(&b, "[%s] %s · %s\n", s.State, s.Tool, s.Detail)

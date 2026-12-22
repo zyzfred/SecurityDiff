@@ -19,6 +19,7 @@ import (
 func init() {
 	commands["hook"] = hook
 	commands["inbox"] = inbox
+	commands["where"] = where
 	commands["action"] = action
 	commands["doctor"] = doctor
 	for _, name := range []string{"open", "recheck", "memory", "prompt", "advise"} {
@@ -202,6 +203,44 @@ func containsHost(cmd, home string) bool {
 	return cmd == "'"+filepath.Join(home, "bin", "security-diff")+"' hook --host codex" || cmd == filepath.Join(home, "bin", "security-diff")+" hook --host codex"
 }
 
+func where(args []string) (int, error) {
+	f := flag.NewFlagSet("where", flag.ContinueOnError)
+	root := f.String("root", ".", "检查时的项目目录")
+	id := f.String("id", "", "报告编号或前 8 位")
+	if err := f.Parse(args); err != nil || f.NArg() != 0 {
+		return 2, errors.New("无效的位置查询")
+	}
+	items, err := bridge.Where(*root, *id)
+	if err != nil {
+		return 2, err
+	}
+	if len(items) == 0 {
+		fmt.Println("此项目没有匹配的留存告警。可用 inbox 核对项目和时间。")
+		return 0, nil
+	}
+	fmt.Printf("项目 %q · 以下是检查时的位置，当前文件可能已变化。\n", items[0].Root)
+	for _, m := range items {
+		kind := "检查记录"
+		if m.Archived {
+			kind = "历史快照"
+		}
+		if m.Current {
+			kind = "当前会话 · " + kind
+		}
+		created, _ := time.Parse(time.RFC3339, m.Created)
+		fmt.Printf("\n%s · %s · #%s · %d 项命中", created.Local().Format("2006-01-02 15:04:05"), kind, m.ID[:8], m.Count)
+		if m.Partial {
+			fmt.Print(" · 检查不完整")
+		}
+		fmt.Println()
+		for _, line := range m.Lines {
+			fmt.Println(" ", line)
+		}
+		fmt.Println("  报告", m.Report)
+	}
+	return 0, nil
+}
+
 func inbox(args []string) (int, error) {
 	f := flag.NewFlagSet("inbox", flag.ContinueOnError)
 	format := f.String("format", "text", "text/json")
@@ -225,9 +264,12 @@ func inbox(args []string) (int, error) {
 		if m.Archived {
 			kind = "历史快照"
 		}
-		fmt.Printf("%s · %s · %q · %d 项 · %s", m.Created, kind, filepath.Base(m.Root), m.Count, m.Effect)
-		if m.Count > 0 && m.Line > 0 {
-			fmt.Printf(" · %q 第 %d 行", m.Path, m.Line)
+		fmt.Printf("%s · %s · #%s · %q · %d 项 · %s", m.Created, kind, m.ID[:8], filepath.Base(m.Root), m.Count, m.Effect)
+		if m.Path != "" {
+			fmt.Print(" · ", m.Path)
+			if m.Line > 0 {
+				fmt.Printf(" 第 %d 行", m.Line)
+			}
 		}
 		fmt.Println()
 		fmt.Println(" ", m.Report)

@@ -89,7 +89,11 @@ with tempfile.TemporaryDirectory(prefix="sd-e2e-") as tmp:
     write("route.ts", "handle(ctx)\n")
     git("add", ".")
     git("commit", "-qm", "change")
-    event("Stop")
+    receipt = event("Stop")["systemMessage"]
+    assert "gallery/access.json:3" in receipt and "$security-diff 定位 " in receipt
+    locations = cli("where")
+    assert "gallery/access.json:3" in locations and "route.ts:" in locations
+    assert "NEVER_PERSIST_TRANSCRIPT" not in locations and meta["session_id"] not in locations
     drafts = cli("prompt", "--choice", "preview")
     assert "无法下载原件" in drafts and "SD.AUTH.001" in drafts, drafts
     write("network.py", "import requests\nrequests.get(endpoint, verify=False)\n")
@@ -150,6 +154,10 @@ with tempfile.TemporaryDirectory(prefix="sd-e2e-") as tmp:
     spdx = json.loads((out / "result.spdx.json").read_bytes())
     assert sarif["version"] == "2.1.0" and spdx["spdxVersion"] == "SPDX-2.3"
     assert any(p["name"] == "lodash" for p in spdx["packages"])
+    cli("scan", "--report", "auto", "--format", "json")
+    locations = cli("where")
+    assert "settings.ts:1" in locations and "SD.SECRET.001" in locations
+    assert "not-a-real-credential-for-testing" not in locations
     for p in [
         out / "result.sarif",
         out / "result.spdx.json",

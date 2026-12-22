@@ -46,7 +46,7 @@ func TestCommands(t *testing.T) {
 		code int
 		want string
 	}{
-		{[]string{"version"}, 0, "0.2."},
+		{[]string{"version"}, 0, "0.3.0"},
 		{[]string{"help"}, 0, "--format"},
 		{[]string{"unknown"}, 2, ""},
 		{[]string{"doctor"}, 0, "TRIVY"},
@@ -97,6 +97,7 @@ func TestInboxHumanAndMachineReadable(t *testing.T) {
 	out, code, e := invoke(t, "", "inbox", "--format", "json")
 	var items []struct {
 		Report string
+		ID     string
 		Line   int
 	}
 	if e != nil || code != 0 || json.Unmarshal([]byte(out), &items) != nil || len(items) != 1 || items[0].Line != 3 {
@@ -106,6 +107,15 @@ func TestInboxHumanAndMachineReadable(t *testing.T) {
 	lines := strings.Split(strings.TrimSuffix(text, "\n"), "\n")
 	if code != 0 || e != nil || len(lines) != 2 || !strings.Contains(lines[0], "第 3 行") || strings.TrimSpace(lines[1]) != items[0].Report {
 		t.Fatalf("%q", text)
+	}
+	for _, id := range []string{"", items[0].ID[:8], items[0].ID} {
+		text, code, e = invoke(t, "", "where", "--root", root, "--id", id)
+		if code != 0 || e != nil || !strings.Contains(text, "access.json:3") || !strings.Contains(text, items[0].Report) || !strings.Contains(text, items[0].ID[:8]) {
+			t.Fatal(text, code, e)
+		}
+	}
+	if _, code, _ = invoke(t, "", "where", "--id", "../bad"); code != 2 {
+		t.Fatal("invalid id accepted")
 	}
 	for _, args := range [][]string{{"open", "--report", filepath.Join(root, "latest.html")}, {"open", "--report", items[0].Report, "--root", root}} {
 		if _, code, _ = invoke(t, "", args...); code != 2 {

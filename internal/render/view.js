@@ -131,12 +131,21 @@
   $('project').textContent=project;
   $('mode').textContent=archived?'历史快照':r.scope==='demo'?'交互示例':live?'本机检查':'离线报告';
   $('scope').textContent=scope[r.scope]+' · '+r.files+' 个文件';
+  if(r.scope!=='demo'){
+    $('scope').replaceChildren(make('span',$('scope').textContent+' · '),'#'+r.id.slice(0,8));
+  }
   $('coverage').textContent=partial?'检查不完整':'检查范围';
   $('coverage').prepend(icon('down'));
   if(partial)$('coverage').parentNode.classList.add('partial');
   for(const s of r.statuses)$('statusList').append(make('li',s.tool+' · '+(states[s.state]||s.state)+'　'+s.detail));
+  for(const gap of r.gaps||[]){
+    const row=make('li',undefined,'gap');
+    if(gap.path)row.append(make('code',gap.path),' · ');
+    row.append(gap.reason);$('statusList').append(row);
+  }
+  if(r.skipped&&!r.gaps?.length)$('statusList').append(make('li','这份旧记录没有保存跳过项的具体路径。'));
   const when=r.scope==='demo'?'示例数据':new Date(r.created).toLocaleString('zh-CN',{hour12:false});
-  $('stamp').textContent=packages+' 个组件 · '+r.elapsedMs+' ms · '+when;
+  $('stamp').textContent=r.files+' 个文件 · '+packages+' 个组件 · '+r.elapsedMs+' ms · '+when;
   $('foot').textContent=archived?'这是历史记录，不能向原会话提交。': r.scope==='demo'?'模拟配置 · 不改文件，不发送任务':when+' · 本地检查';
   $('version').textContent='Tiny432 · v'+version;
   $('rescan').prepend(icon('refresh'));$('copy').prepend(icon('copy'));$('queue').prepend(icon('send'));
@@ -162,8 +171,8 @@
     $('summary').textContent=partial?'覆盖不完整':'检查完成';
     $('emptyIcon').append(icon(partial?'shield':'check'));
     $('empty').classList.toggle('partial',partial);
-    $('empty').querySelector('h2').textContent=partial?'还有内容未检查':'未命中当前规则';
-    $('empty').querySelector('p').textContent=partial?'查看检查范围，补齐工具或数据后复查。':'仅覆盖列出的文件和已运行规则。';
+    $('empty').querySelector('h2').textContent=partial?'检查不完整，0 项命中':'未命中当前规则';
+    $('empty').querySelector('p').textContent=partial?'本次没有定位到风险行。请核对上方未检查的范围。':'仅覆盖列出的文件和已运行规则。';
     if(partial)$('coverage').parentElement.open=true;
     return;
   }
@@ -216,15 +225,28 @@
     }
   });
 
+  async function copyLocation(path){
+    const message=archived||stale?'已复制检查时的位置，请核对当前行号。':'已复制相对路径和行号。';
+    try{await navigator.clipboard.writeText(path.textContent);toast(message)}
+    catch{
+      if(!path.isConnected)return;
+      const range=document.createRange();range.selectNodeContents(path);
+      const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
+      let done=false;try{done=document.execCommand('copy')}catch{}
+      toast(done?message:'已选中位置，请用系统复制快捷键。');
+    }
+  }
+
   function renderEvidence(el,f){
     const fh=make('div',undefined,'file-head');
     const path=make('b',undefined,'path');
     const idx=f.path.lastIndexOf('/');
-    path.setAttribute('title', f.path);
+    path.setAttribute('title', f.path+':'+f.line);
     if(idx!==-1)path.append(make('span',f.path.slice(0,idx+1)));
-    path.append(f.path.slice(idx+1));
-    const loc=make('span','L'+f.line,'loc');
-    fh.append(icon('file'),path,loc);
+    path.append(f.path.slice(idx+1),make('strong',':'+f.line,'loc'));
+    const copy=button('复制位置','link copy-location',()=>copyLocation(path),'copy');
+    copy.title='复制项目相对路径和检查时的行号';
+    fh.append(icon('file'),path,copy);
     const entries=f.evidence?.length?f.evidence:[{kind:'same',line:f.line,text:f.title}];
     const diff=make('div',undefined,'diff');diff.id='evidence';diff.hidden=folded.has(f.id);
     const toggle=button('','link',()=>{

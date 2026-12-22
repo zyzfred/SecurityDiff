@@ -1,6 +1,6 @@
 {
   "name": "security-diff",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "本地检查代码变更 (Security Diff)、确认分享权限、生成可复核的修复任务。",
   "license": "Apache-2.0",
   "author": {

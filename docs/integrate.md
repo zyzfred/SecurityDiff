@@ -27,6 +27,7 @@ make build
 | 接入方需要做的事 | 数据与限制 |
 | --- | --- |
 | 呈现状态 | 同时读取 `partial`、`statuses`、`skipped`。空的 `findings` 不能说明完整覆盖 |
+| 定位未检查的文件 | 可选数组 `gaps` 最多包含 20 条原因。展示 `reason` 和可用的 `path`，不附加行号。旧报告可能只有计数 |
 | 生成行内批注 | 使用 `path`、`line`、`impact.effect` 和 `severity`。路径与工具输出只当文本展示，不当命令或 HTML |
 | 询问权限 | `preview: true` 要求明确的分享范围。批量操作跳过未知意图。`impact.rows` 的状态有 `allow`、`deny`、`unknown` |
 | 确认任务 | 只为已选择的项目生成草稿，记录报告 `id`，文件变化后重新检查。第三方集成默认用复制交接 |

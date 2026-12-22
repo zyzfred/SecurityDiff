@@ -89,8 +89,13 @@ func TestInboxLifecycleAndArchive(t *testing.T) {
 }
 func TestInboxBoundedListAndPath(t *testing.T) {
 	s := project(t)
+	t.Setenv("CODEX_THREAD_ID", testThread)
 	for i := 0; i < 28; i++ {
-		other, e := Open(s.Root, "codex", fmt.Sprint(i))
+		session := fmt.Sprint(i)
+		if i == 0 {
+			session = testThread
+		}
+		other, e := Open(s.Root, "codex", session)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -108,6 +113,14 @@ func TestInboxBoundedListAndPath(t *testing.T) {
 	if e != nil || len(list) != 24 {
 		t.Fatal(len(list), e)
 	}
+	found, e := Where(s.Root, "")
+	if e != nil || len(found) != 24 || !found[0].Current || found[0].Report != s.Path() || found[1].Current {
+		t.Fatal("current session hidden by newer sessions", len(found), e)
+	}
+	found, e = Where(s.Root, core.Hash("1")[:8])
+	if e != nil || len(found) != 1 || found[0].ID != core.Hash("1") {
+		t.Fatal("report hidden behind recent limit", found, e)
+	}
 	list, e = Inbox(s.Path(), false)
 	if e != nil || len(list) != 1 || list[0].Report != s.Path() {
 		t.Fatal(list, e)
@@ -116,6 +129,87 @@ func TestInboxBoundedListAndPath(t *testing.T) {
 		if rows, e := Inbox(bad, false); e != nil || len(rows) != 0 {
 			t.Fatal("untrusted target", bad)
 		}
+	}
+}
+
+func TestWhereRetainsLocationsAcrossSessions(t *testing.T) {
+	s := project(t)
+	t.Setenv("CODEX_THREAD_ID", s.Session)
+	event(t, s, "UserPromptSubmit", "first")
+	for _, dir := range []string{"甲", "乙"} {
+		if err := os.Mkdir(filepath.Join(s.Root, dir), 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(s.Root, dir, "access.json"), []byte("\n"+after), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	msg := event(t, s, "Stop", "first")["systemMessage"]
+	v, err := s.Load()
+	if err != nil || !strings.Contains(msg, "乙/access.json:2") || !strings.Contains(msg, v.Report.ID[:8]) {
+		t.Fatal(msg, err)
+	}
+	// A different session now owns the latest pointer. Its clean scan
+	// must not displace either of the two original locations.
+	other, err := Open(s.Root, "codex", "another-session")
+	if err != nil {
+		t.Fatal(err)
+	}
+	event(t, other, "UserPromptSubmit", "second")
+	change(t, other, before+" ")
+	event(t, other, "Stop", "second")
+	if last, _, e := Last(s.Root); e != nil || last != other {
+		t.Fatal("missing new pointer", e)
+	}
+	list, err := Where(s.Root, "")
+	if err != nil || len(list) != 1 || !list[0].Current || list[0].Report != s.Path() || len(list[0].Lines) != 2 ||
+		!strings.Contains(list[0].Lines[0], "乙/access.json:2") || !strings.Contains(list[0].Lines[1], "甲/access.json:2") {
+		t.Fatal(list, err)
+	}
+	if foreign, e := Where(t.TempDir(), v.Report.ID); e != nil || len(foreign) != 0 {
+		t.Fatal("cross-project location", foreign, e)
+	}
+	event(t, s, "UserPromptSubmit", "third")
+	change(t, s, before+"  ")
+	event(t, s, "Stop", "third")
+	archive, e := Where(s.Root, v.Report.ID[:8])
+	if e != nil || len(archive) != 1 || !archive[0].Current || !archive[0].Archived || archive[0].Report == s.Path() || len(archive[0].Lines) != 2 {
+		t.Fatal(archive, e)
+	}
+	t.Setenv("CODEX_THREAD_ID", "")
+	archive, e = Where(s.Root, v.Report.ID[:8])
+	if e != nil || len(archive) != 1 || archive[0].Current {
+		t.Fatal("misattributed report", archive, e)
+	}
+}
+
+func TestWhereCoverageWarningHasNoLine(t *testing.T) {
+	s := project(t)
+	event(t, s, "UserPromptSubmit", "a")
+	p := filepath.Join(s.Root, "项目·document.html")
+	if err := os.WriteFile(p, make([]byte, 2<<20+1), 0600); err != nil {
+		t.Fatal(err)
+	}
+	msg := event(t, s, "Stop", "a")["systemMessage"]
+	if !strings.Contains(msg, "项目·document.html") || !strings.Contains(msg, "0 项命中") || !strings.Contains(msg, "2 MiB") || strings.Contains(msg, "document.html:") {
+		t.Fatal(msg)
+	}
+	event(t, s, "UserPromptSubmit", "b")
+	if err := os.Remove(p); err != nil {
+		t.Fatal(err)
+	}
+	event(t, s, "Stop", "b")
+	gaps, e := Where(s.Root, "")
+	if e != nil || len(gaps) != 2 || gaps[0].Count != 0 || !gaps[0].Partial || gaps[0].Line != 0 ||
+		!strings.Contains(gaps[0].Lines[0], "轮次开始时") || !gaps[1].Archived || gaps[1].Line != 0 {
+		t.Fatal(gaps, e)
+	}
+	event(t, s, "UserPromptSubmit", "c")
+	change(t, s, before+" ")
+	event(t, s, "Stop", "c")
+	gaps, e = Where(s.Root, "")
+	if e != nil || len(gaps) != 1 || !gaps[0].Archived || !strings.Contains(gaps[0].Lines[0], "轮次开始时") {
+		t.Fatal(gaps, e)
 	}
 }
 func TestTicketAndTimeout(t *testing.T) {

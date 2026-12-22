@@ -1,9 +1,25 @@
 package core
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 )
+
+func TestGapsAreBoundedAndPrivate(t *testing.T) {
+	var list Gaps
+	list.Add("../file", "路径受限")
+	list.Add("sk-"+strings.Repeat("x", 27)+".ts", "路径受限")
+	if len(list) != 1 || list[0].Path != "" {
+		t.Fatal("untrusted path retained")
+	}
+	for i := range 40 {
+		list.Add(fmt.Sprintf("files/%d.js", i), "大小受限")
+	}
+	if len(list) != 20 {
+		t.Fatal("missing limit", len(list))
+	}
+}
 
 func TestPortablePaths(t *testing.T) {
 	for _, p := range []string{"app/文件.tsx", "src/user [x].ts", "@pkg/name", "src/components/a.b"} {

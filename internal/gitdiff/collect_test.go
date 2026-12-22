@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -95,6 +96,9 @@ func TestNoGitAndBoundaries(t *testing.T) {
 	s, e := Collect(context.Background(), Options{Root: p})
 	if e != nil || s.Scope != "project" || len(s.Files) != 2 || s.Skipped == 0 {
 		t.Fatal(s, e)
+	}
+	if len(s.Gaps) != 1 || s.Gaps[0].Path != "binary.js" || !strings.Contains(s.Gaps[0].Reason, "UTF-8") {
+		t.Fatal(s.Gaps)
 	}
 	if _, e = Collect(context.Background(), Options{Root: p, Staged: true}); e == nil {
 		t.Fatal("expected missing git error")

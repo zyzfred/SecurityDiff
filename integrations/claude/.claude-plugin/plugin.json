@@ -1,7 +1,7 @@
 {
   "name": "security-diff",
   "description": "Tiny432 (小小) · Local post-turn security review with evidence and reviewable fix prompts",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": {
     "name": "Tiny432 contributors"
   },

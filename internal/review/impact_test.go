@@ -34,7 +34,7 @@ func accessResult(t *testing.T, before, after string, memory string) core.Findin
 func TestAccessImpactContract(t *testing.T) {
 	r := Demo()
 	f := r.Findings[0]
-	if core.Version != "0.2.0" || f.ID != core.Hash("gallery/access.json", sharing, "link") {
+	if core.Version != "0.3.0" || f.ID != core.Hash("gallery/access.json", sharing, "link") {
 		t.Fatal(core.Version, f.ID)
 	}
 	if f.Impact == nil || f.Impact.Actor != "持链接的非成员" || f.Impact.Effect != "持链接的非成员可下载原件" || !strings.Contains(f.Impact.Hint, "服务端") {

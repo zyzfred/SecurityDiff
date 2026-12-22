@@ -23,7 +23,7 @@ func (s *Snapshot) accept(p string) bool {
 		return false
 	}
 	if !core.LocalPath(p) || !filepath.IsLocal(filepath.FromSlash(p)) {
-		s.Skipped++
+		s.skip("", "路径不符合安全要求，已隐藏")
 		return false
 	}
 	return true
@@ -59,7 +59,7 @@ func (s *Snapshot) changedIndex(ctx context.Context, files selection) error {
 			pair.index = fields[3]
 		}
 		if fields[4] == "U" || pair.index == "" && fields[1] != "000000" {
-			s.Skipped++
+			s.skip(name, "Git 索引冲突或不支持的文件类型")
 			continue
 		}
 		if pair.index != pair.base {
@@ -197,7 +197,7 @@ func (s *Snapshot) selectEntries(ctx context.Context, opts Options, fs *os.Root,
 			continue
 		}
 		if stage != "0" {
-			s.Skipped++
+			s.skip(p, "Git 索引冲突")
 			continue
 		}
 		if !strings.HasPrefix(mode, "100") {
@@ -267,6 +267,7 @@ func (s *Snapshot) plan(ctx context.Context, opts Options, fs *os.Root, files se
 			return e
 		}
 		s.Skipped += base.Skipped
+		s.Gaps.Merge(base.Gaps)
 		maps.Copy(files, change)
 		return err
 	}

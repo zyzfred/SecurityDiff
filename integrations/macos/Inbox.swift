@@ -83,21 +83,30 @@ struct Entry: Codable, Sendable {
         return clean(effect, fallback: fallback)
     }
     var location: String {
+        guard !path.isEmpty else { return project }
+        let file = clean(path, fallback: "项目文件", limit: 512)
+        return line > 0 ? "\(file):\(line)" : file
+    }
+    var reference: String { "#" + id.prefix(8) }
+    var menuSubtitle: String {
+        guard !path.isEmpty else { return headline }
         let short = path.split(separator: "/").suffix(2).joined(separator: "/")
-        guard !short.isEmpty, line > 0 else { return project }
-        return "\(clean(short, fallback: "项目文件"))  ·  第 \(line) 行"
+        let name = clean(short, fallback: "项目文件", limit: 512)
+        let file = name.count > 32 ? "…" + name.suffix(31) : name
+        let position = line > 0 ? "\(file):\(line)" : file
+        return position + "  ·  " + String(headline.prefix(20))
     }
     var summary: String {
-        if count == 0 { return partial ? "部分覆盖" : "未命中" }
+        if count == 0 { return archived ? "未完整检查 · 快照" : partial ? "检查不完整" : "未命中" }
         return "\(count) 项" + (archived ? " · 快照" : partial ? " · 部分覆盖" : "待确认")
     }
 
-    private func clean(_ value: String, fallback: String) -> String {
+    private func clean(_ value: String, fallback: String, limit: Int = 128) -> String {
         guard !value.isEmpty, value.unicodeScalars.allSatisfy({
             !CharacterSet.controlCharacters.contains($0) && !CharacterSet.newlines.contains($0)
         }), value.range(of: #"(?i)(?:sk-|gh[pousr]_|xox\w-|github_pat_|AKIA)[a-z0-9_-]{12,}|[a-z0-9_-]{48,}"#,
                        options: .regularExpression) == nil else { return fallback }
-        return String(value.prefix(128))
+        return String(value.prefix(limit))
     }
 
     func launch() throws -> Launch {

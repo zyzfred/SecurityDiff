@@ -75,6 +75,7 @@ async function test(){
       page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});
       page.on('request',req=>{if(!req.url().startsWith('file:'))errors.push(req.url())});
       await page.addInitScript(()=>{
+        Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}});
         window.receipts=[];window.reply={ok:true,message:'已核对'};
         window.securityDiffBridge={postMessage:async obj=>{
           window.receipts.push(obj);
@@ -87,6 +88,8 @@ async function test(){
       await page.waitForSelector('.annotation');
       await measure(page,layout+'-before');
       await snap(page,layout+'-before');
+      await btn('复制位置').click();
+      assert.equal(await page.evaluate(()=>window.copied),'示例工程/共享照片/gallery/access.json:3');
       assert.match(await page.locator('#detail h2').textContent(),/下载原件/);
       assert.equal(await page.locator('tr').count(),3);
       assert.equal(await page.locator('.options [aria-pressed=true]').count(),0);
@@ -162,6 +165,9 @@ async function test(){
         if(width<781){await btn('查看列表').click()}
         await page.locator('#list button').nth(i).click();
         assert(await page.locator('#detail h2').isVisible());
+        await btn('复制位置').click();
+        assert.equal(await page.evaluate(()=>window.copied),await page.locator('#list button').nth(i).locator('small').textContent());
+        assert(await page.locator('.file-head .path').evaluate(el=>el.scrollWidth<=el.clientWidth));
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       }
       await page.evaluate(()=>window.reply={ok:false,message:'文件已变化，请重新检查。'});
@@ -173,6 +179,8 @@ async function test(){
       assert(!await page.locator('#queue').isVisible());
       await page.goto(samples.partial);
       assert(await page.locator('.coverage.partial').count()>0);
+      await page.locator('#coverage').click();
+      assert.match(await page.locator('#statusList').textContent(),/first\/mcp\.json/);
       assert.deepEqual(errors,[]);
       await context.close();
     }

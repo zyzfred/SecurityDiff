@@ -188,6 +188,7 @@ enum SelfTest {
         }
         guard let entry = try Actions.inbox().first else { throw SafetyError.report }
         try check(entry.path == "gallery/access.json" && entry.line == 3 && entry.count == 1 && !entry.partial)
+        try check(entry.location == "gallery/access.json:3" && entry.menuSubtitle.contains(entry.location))
         let panel = Notice(try entry.launch(), entry: entry, recoverable: true)
         try check(!panel.isVisible && !panel.canBecomeKey && panel.styleMask.contains(.nonactivatingPanel))
         panel.contentView?.layoutSubtreeIfNeeded()
@@ -249,7 +250,10 @@ enum SelfTest {
                     choose(2);
                     const skip = document.querySelector("#copy").hidden;
                     const compact = document.documentElement.scrollWidth <= window.innerWidth;
-                    return allowed.ok && allowed.codex && !forbidden.ok && preview && both && skip && compact;
+                    const location = document.querySelector(".file-head .path").textContent;
+                    const copy = document.querySelector(".file-head .copy-location");
+                    return allowed.ok && allowed.codex && !forbidden.ok && preview && both && skip && compact &&
+                      location === "gallery/access.json:3" && copy.textContent === "复制位置";
                     """
                     let value = try await browser.callAsyncJavaScript(script, arguments: [:], in: nil, contentWorld: .page)
                     try check(value as? Bool == true && !window.isVisible && !panel.isVisible)

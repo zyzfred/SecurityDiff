@@ -224,14 +224,14 @@ final class Desktop: NSObject, NSApplicationDelegate, NSWindowDelegate {
         for (index, row) in recent.enumerated() {
             let destination = index < 6 ? menu : more
             let time = date.date(from: row.created).map { short.string(from: $0) } ?? ""
-            let title = "\(String(row.project.prefix(18)))  ·  \(row.summary)    \(time)"
+            let ref = row.needsAttention || row.archived ? "  " + row.reference : ""
+            let title = "\(String(row.project.prefix(18)))  ·  \(row.summary)    \(time)" + ref
             let item = destination.addItem(withTitle: title, action: #selector(selectReport), keyEquivalent: "")
             item.target = self
             item.representedObject = row
-            let effect = String(row.headline.prefix(30)) + (row.headline.count > 30 ? "…" : "")
-            if #available(macOS 14.4, *) { item.subtitle = effect }
-            else { item.title = String(row.project.prefix(12)) + "  ·  " + effect + "  ·  " + row.summary }
-            item.toolTip = row.headline + "  ·  " + row.location
+            if #available(macOS 14.4, *) { item.subtitle = row.menuSubtitle }
+            else { item.title = title + (row.path.isEmpty ? "" : "  ·  " + row.menuSubtitle) }
+            item.toolTip = row.project + "\n" + row.location + "\n" + row.headline
             item.image = NSImage(systemSymbolName: row.archived ? "clock.arrow.circlepath" :
                 row.needsAttention ? "exclamationmark.shield" : "checkmark.shield", accessibilityDescription: nil)
         }

@@ -82,10 +82,12 @@ nav button[aria-current=true]::before{content:"";position:absolute;left:0;top:13
 article,#composer,#empty,#resolved{background:var(--paper);border:1px solid var(--line);border-radius:11px;box-shadow:0 2px 5px #17242304}
 article{overflow:hidden}
 .file-head{padding:8px 15px;flex-wrap:nowrap;gap:8px;color:var(--mute);border-bottom:1px solid var(--line)}
-.file-head .path{font:600 13px/1.5 var(--mono);min-width:0;overflow-wrap:anywhere}
-.path span{font-weight:400;color:var(--mute)}
-.loc{font:12px var(--mono);color:var(--sub);background:var(--light);padding:3px 5px;border-radius:4px}
-.file-head button{margin-left:auto;flex-shrink:0;color:var(--mute);gap:3px}
+.file-head .path{font:600 13px/1.5 var(--mono);min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--ink);user-select:all;-webkit-user-select:all}
+.path span{font-weight:400;color:var(--sub)}
+.loc{color:var(--brand);white-space:nowrap}
+.file-head button{flex-shrink:0;color:var(--mute);gap:3px}
+.file-head .copy-location{margin-left:auto;color:var(--brand)}
+.gap code{color:var(--ink);font:12px var(--mono);user-select:all;-webkit-user-select:all}
 .file-head button .ico{width:13px}
 .diff{border-bottom:1px solid var(--line)}
 .code{display:grid;grid-template-columns:42px 23px minmax(0,1fr) auto;align-items:baseline;font:13px/1.8 var(--mono);padding:2px 13px 2px 0}
@@ -219,6 +221,8 @@ footer{justify-content:space-between;color:var(--mute);font-size:11px;margin:16p
 }
 @media(max-width:390px){
  .bar-inner,main{width:calc(100% - 16px)}
+ #scope span,.file-head>.ico{display:none}
+ .file-head{gap:5px}
  .options button .ico{display:none}
  .options button[aria-pressed=true] .ico{display:inline-block;width:12px}
  .trial{gap:0 5px}
@@ -296,9 +300,6 @@ footer{justify-content:space-between;color:var(--mute);font-size:11px;margin:16p
 #notes{padding:0 4px}
 .info summary{min-height:22px}
 .thread{padding-bottom:14px}
-.file-head .path{display:flex;white-space:nowrap}
-.file-head .path>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.file-head .path{overflow:hidden;text-overflow:ellipsis}
 .hint+.options{margin-top:14px}
 .info p{padding:0 3px}
 @media(max-height:690px){

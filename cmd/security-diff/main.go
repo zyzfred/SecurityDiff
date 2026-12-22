@@ -30,6 +30,7 @@ const help = `Tiny432 · 小小 · 本地安全变更审查
            [--sarif FILE] [--spdx FILE] [--fail-on high|medium|low] [--strict]
   demo     [--report FILE]                    生成交互原型
   inbox    [--format json] [--report PATH]   查看近期记录，可选 --refresh-view 重建界面
+  where    [--root DIR] [--id 报告编号]       跨会话找回项目告警的文件和行号
   open     [--root DIR | --report PATH]       打开最近或指定的本地检查
   recheck  [--root DIR]                       同一基线复查
   prompt   [--root DIR] [--id ID] [--choice preview|both|fix] [--no-tests]

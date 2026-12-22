@@ -24,6 +24,7 @@ type Baseline struct {
 	Head    string
 	Scope   string
 	Skipped int
+	Gaps    core.Gaps `json:",omitempty"`
 	Marks   map[string]features
 }
 type Options struct {
@@ -45,7 +46,7 @@ func Capture(ctx context.Context, root string) (Baseline, error) {
 	if e != nil {
 		return Baseline{}, e
 	}
-	b := Baseline{s.Head, s.Scope, s.Skipped, make(map[string]features, len(s.Files))}
+	b := Baseline{Head: s.Head, Scope: s.Scope, Skipped: s.Skipped, Gaps: s.Gaps, Marks: make(map[string]features, len(s.Files))}
 	for _, x := range s.Files {
 		if ctx.Err() != nil {
 			return Baseline{}, ctx.Err()
@@ -186,9 +187,13 @@ func Scan(ctx context.Context, opt Options) (core.Report, error) {
 		return core.Report{}, e
 	}
 	r := core.Report{Version: 1, Created: start.UTC().Format(time.RFC3339), Scope: s.Scope, Root: s.Root, Skipped: s.Skipped, Findings: []core.Finding{}, Packages: []core.Package{}}
+	r.Gaps = s.Gaps
 	if opt.Start != nil {
 		r.Scope = "turn"
 		r.Skipped += opt.Start.Skipped
+		for _, gap := range opt.Start.Gaps {
+			r.Gaps.Add(gap.Path, "轮次开始时 · "+gap.Reason)
+		}
 	}
 	ids := []string{r.Scope, s.Head}
 	selected := map[string][]byte{}
@@ -198,6 +203,7 @@ func Scan(ctx context.Context, opt Options) (core.Report, error) {
 		}
 		if a.incomplete {
 			r.Skipped++
+			r.Gaps.Add(s.Files[i].Path, "文件结构或分析上限导致检查不完整")
 		}
 		ids = append(ids, a.hash)
 		r.Files++
@@ -217,7 +223,10 @@ func Scan(ctx context.Context, opt Options) (core.Report, error) {
 	state, detail := "ok", "本地规则已完成。依赖检查只含少量内置公告，可按需运行外部扫描器。"
 	if r.Skipped > 0 {
 		state = "partial"
-		detail = fmt.Sprintf("存在 %d 个跳过项或不完整分析，含大小限制或不支持的结构。", r.Skipped)
+		detail = fmt.Sprintf("有 %d 项未完整检查。", r.Skipped)
+		if r.Skipped > len(r.Gaps) && len(r.Gaps) > 0 {
+			detail += fmt.Sprintf("已列出 %d 条原因。", len(r.Gaps))
+		}
 	}
 	r.Statuses = []core.Status{{Tool: builtin, State: state, Detail: detail}}
 	if len(opt.Tools) > 0 {
@@ -316,6 +325,9 @@ func finalize(r *core.Report, ids []string) {
 			r.Partial = true
 		}
 		ids = append(ids, s.Tool, s.State)
+	}
+	for _, gap := range r.Gaps {
+		ids = append(ids, gap.Path, gap.Reason)
 	}
 	r.ID = core.Hash(ids...)
 }

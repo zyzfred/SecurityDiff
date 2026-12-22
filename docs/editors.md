@@ -1,6 +1,6 @@
 # 编辑器扩展
 
-从 [Releases](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.2.0) 下载与系统和 CPU 架构匹配的包。v0.2.0 预编译包面向 Apple 芯片 Mac（`darwin-arm64`）。扩展已包含扫描器，无需另装 CLI。
+从 [Releases](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.3.0) 下载与系统和 CPU 架构匹配的包。v0.3.0 预编译包面向 Apple 芯片 Mac（`darwin-arm64`）。扩展已包含扫描器，无需另装 CLI。
 
 ## VS Code 和 Cursor
 

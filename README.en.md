@@ -1,6 +1,6 @@
 # <img src="docs/assets/mark.svg" width="32" alt=""> Tiny432
 
-[Live demo](https://zyzfred.github.io/SecurityDiff/) · [Offline demo](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/security-diff.html) · [Download v0.2.0](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.2.0) · [简体中文](README.md)
+[Live demo](https://zyzfred.github.io/SecurityDiff/) · [Offline demo](https://github.com/zyzfred/SecurityDiff/releases/download/v0.3.0/security-diff.html) · [Download v0.3.0](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.3.0) · [简体中文](README.md)
 
 Tiny432 (小小) checks code changes locally after a coding assistant finishes a turn or an editor saves a file. It annotates the affected lines and drafts a repair request based on the behavior you choose to keep. Built-in checks require no account, API key, or remote model. The interface and repair prompts are in Simplified Chinese.
 
@@ -26,9 +26,11 @@ Open [prototype/security-diff.html](prototype/security-diff.html) in a local bro
 ./dist/security-diff open --root /path/to/project
 ```
 
+After switching Codex conversations, run `./dist/security-diff where --root /path/to/project` from this checkout to find saved alerts. Add `--id a1b2c3d4` with the report number from the notification to narrow the results. **复制位置** copies the relative path and line at scan time. Files skipped during a check have no finding line.
+
 ## Installation
 
-[Preview builds](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.2.0) target Apple silicon. Verify your file against [SHA256SUMS](https://github.com/zyzfred/SecurityDiff/releases/download/v0.2.0/SHA256SUMS). The macOS companion requires macOS 13 or later. It uses ad hoc signing and has not been notarized by Apple.
+[Preview builds](https://github.com/zyzfred/SecurityDiff/releases/tag/v0.3.0) target Apple silicon. Verify your file against [SHA256SUMS](https://github.com/zyzfred/SecurityDiff/releases/download/v0.3.0/SHA256SUMS). The macOS companion requires macOS 13 or later. It uses ad hoc signing and has not been notarized by Apple.
 
 | Host | Setup |
 | --- | --- |
